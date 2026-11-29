@@ -6,13 +6,40 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/:slug(creator-daddy|kimchipremium|kirrin|listable-labs|oilstream-solutions|orbe|pitchcraft|rook|superbai){/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "works.advtszn.xyz"
+        }
+      ],
+      "destination": "https://www.advtszn.xyz/work/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "works.advtszn.xyz"
+        }
+      ],
+      "destination": "https://www.advtszn.xyz/works/",
+      "permanent": true
+    },
+    {
       "source": "/socials",
       "destination": "/#socials",
       "permanent": true
     },
     {
-      "source": "/writings/my-first-rice",
-      "destination": "/writings/ricing-my-mac/",
+      "source": "/writings/my-first-rice{/}?",
+      "destination": "/writing/ricing-my-mac/",
+      "permanent": true
+    },
+    {
+      "source": "/writings/:slug{/}?",
+      "destination": "/writing/:slug/",
       "permanent": true
     }
   ]

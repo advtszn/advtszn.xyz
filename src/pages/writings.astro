@@ -23,7 +23,7 @@ const jsonLd = serializeJsonLd(
       mainEntity: itemListSchema(
         writings.map(({ id, data }) => ({
           name: data.title,
-          path: `/writings/${id}/`,
+          path: `/writing/${id}/`,
         })),
         Astro.site,
       ),
@@ -61,7 +61,7 @@ const jsonLd = serializeJsonLd(
         {
           writings.map(({ id, data: { title } }) => (
             <li class="pl-1.5 text-lg">
-              <Link href={`/writings/${id}`}>{title}</Link>
+              <Link href={`/writing/${id}`}>{title}</Link>
             </li>
           ))
         }

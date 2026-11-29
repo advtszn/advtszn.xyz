@@ -12,28 +12,31 @@ const writings = (await getCollection("writings")).sort(
 <section class="space-y-6">
   <div class="max-w-xl mx-auto px-5.5 lg:px-0">
     <div class="flex items-end justify-between border-b pb-2">
-      <h2 id="writings" class="text-2xl text-foreground font-medium scroll-mt-16">writings</h2>
+      <h2
+        id="writings"
+        class="text-2xl text-foreground font-medium scroll-mt-16"
+      >
+        writings
+      </h2>
       <a
-        href={"/works"}
+        href={"/writings"}
         class="inline-flex items-center gap-x-1 text-sm font-medium hover:text-foreground transition-colors group"
       >
         view all
         <ArrowUpRight
           class="size-3 transition-transform group-hover:-translate-y-[1px] group-hover:translate-x-[1px]"
         />
-      </a>     
+      </a>
     </div>
   </div>
 
   <div class="max-w-xl mx-auto px-5.5 lg:px-0">
     <ol class="space-y-2.5">
-      {
-        writings.map(({ id, data: { title } }) => (
-          <li class="pl-1.5">
-            <Link href={`/writings/${id}`}>{title}</Link>
-          </li>
-        ))
-      }
+      {writings.map(({ id, data: { title } }) => (
+        <li class="pl-1.5">
+          <Link href={`/writing/${id}`}>{title}</Link>
+        </li>
+      ))}
     </ol>
   </div>
 </section>

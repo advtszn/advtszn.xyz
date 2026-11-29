@@ -32,7 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
       lastmod: data.date,
     })),
     ...writings.map(({ id, data }) => ({
-      path: `/writings/${id}/`,
+      path: `/writing/${id}/`,
       lastmod: data.date,
     })),
   ];
