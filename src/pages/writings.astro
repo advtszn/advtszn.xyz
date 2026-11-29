@@ -61,7 +61,7 @@ const jsonLd = serializeJsonLd(
         {
           writings.map(({ id, data: { title } }) => (
             <li class="pl-1.5 text-lg">
-              <Link href={`/writing/${id}`}>{title}</Link>
+              <Link href={`/writing/${id}/`}>{title}</Link>
             </li>
           ))
         }

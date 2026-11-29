@@ -11,7 +11,7 @@ interface Props {
 const { work, compact = false, loading = "lazy" } = Astro.props;
 ---
 
-<a href={`/work/${work.id}`} class="space-y-2 group">
+<a href={`/work/${work.id}/`} class="space-y-2 group">
   <div class="aspect-video group">
     <Image
       src={work.data.thumbnail}

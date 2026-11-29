@@ -9,9 +9,9 @@ const { pathname } = Astro.url;
 
 const links = [
   { href: "/", icon: Home, label: "Home" },
-  { href: "/works", icon: Lotus, label: "Works" },
-  { href: "/writings", icon: Y2K, label: "Writings" },
-  { href: "/archive", icon: Cog, label: "Archive" },
+  { href: "/works/", icon: Lotus, label: "Works" },
+  { href: "/writings/", icon: Y2K, label: "Writings" },
+  { href: "/archive/", icon: Cog, label: "Archive" },
 ];
 ---
 
@@ -38,7 +38,7 @@ const links = [
                 href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(href) ||
-                    (href === "/works" && pathname.startsWith("/work")),
+                    pathname.startsWith(href.replace(/s\/$/, "/")),
             },
           )}
         >

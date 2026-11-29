@@ -19,7 +19,7 @@ const writings = (await getCollection("writings")).sort(
         writings
       </h2>
       <a
-        href={"/writings"}
+        href={"/writings/"}
         class="inline-flex items-center gap-x-1 text-sm font-medium hover:text-foreground transition-colors group"
       >
         view all
@@ -34,7 +34,7 @@ const writings = (await getCollection("writings")).sort(
     <ol class="space-y-2.5">
       {writings.map(({ id, data: { title } }) => (
         <li class="pl-1.5">
-          <Link href={`/writing/${id}`}>{title}</Link>
+          <Link href={`/writing/${id}/`}>{title}</Link>
         </li>
       ))}
     </ol>

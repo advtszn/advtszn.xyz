@@ -39,7 +39,7 @@
       "permanent": true
     },
     {
-      "source": "/socials",
+      "source": "/socials{/}?",
       "destination": "/#socials",
       "permanent": true
     },
