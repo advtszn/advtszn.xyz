@@ -17,7 +17,18 @@
       "permanent": true
     },
     {
-      "source": "/:slug(creator-daddy|kimchipremium|kirrin|listable-labs|oilstream-solutions|orbe|pitchcraft|rook|superbai){/}?",
+      "source": "/:slug(aeonik|indielettr){/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "works.advtszn.xyz"
+        }
+      ],
+      "destination": "https://www.advtszn.xyz/works/",
+      "permanent": true
+    },
+    {
+      "source": "/:slug([^/.]+){/}?",
       "has": [
         {
           "type": "host",
