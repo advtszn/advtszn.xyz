@@ -7,11 +7,14 @@ const writings = defineCollection({
     pattern: ["*.mdx", "!_*.mdx"],
     base: "./src/content/writings",
   }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      /** Shown on the homepage wall. */
+      thumbnail: image(),
+    }),
 });
 
 const works = defineCollection({
@@ -27,7 +30,10 @@ const works = defineCollection({
     url: z.string().optional(),
     date: z.coerce.date(),
     featured: z.boolean().default(false),
+    /** Used by share cards, and on the homepage when there's no clip. */
     thumbnail: z.string(),
+    /** Silent loop for the homepage. Needs its first frame beside it as .webp. */
+    clip: z.string().endsWith(".mp4").optional(),
     timeline: z.string(),
     overview: z.string(),
     contribution: z.string(),

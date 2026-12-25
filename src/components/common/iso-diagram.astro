@@ -1,0 +1,22 @@
+---
+interface Props {
+  /** The svg's source, imported with `?raw`. It carries its own aria-label,
+      and has to be in the page itself for its parts to react to the pointer. */
+  svg: string;
+  /** Figure number shown before the caption, e.g. "0.1". */
+  fig?: string;
+  caption?: string;
+}
+
+const { svg, fig, caption } = Astro.props;
+---
+
+<figure>
+  <div class="overflow-hidden rounded" set:html={svg} />
+  {(fig || caption) && (
+    <figcaption>
+      {fig && <span class="fig-num">fig {fig}</span>}
+      {caption}
+    </figcaption>
+  )}
+</figure>

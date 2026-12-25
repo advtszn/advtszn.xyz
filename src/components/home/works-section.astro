@@ -1,32 +1,150 @@
 ---
-import { ArrowUpRight } from "lucide-astro";
-import WorkCard from "~/components/works/work-card.astro";
-import { getSortedWorks } from "~/lib/works";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import scalingArchitecture from "~/content/writings/images/scaling-architecture.svg?raw";
+import pwningStack from "~/content/writings/images/pwning-stack.svg?raw";
 
-const works = (await getSortedWorks()).slice(0, 6);
+// Work thumbnails live in public because share cards need a fixed url. Going
+// through the import gets them resized instead of served at full size.
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  "/public/images/*/thumbnail.png",
+  { eager: true },
+);
+
+// The first frame of each clip, which also gives the clip its size.
+const posters = import.meta.glob<{ default: ImageMetadata }>(
+  "/public/videos/*/*.webp",
+  { eager: true },
+);
+
+// These are put in the page as they are instead of through an <img>, so they
+// can react when the card is hovered.
+const drawings: Record<string, string> = {
+  "almost-pwning-a-startup": pwningStack,
+  "scaling-to-1000-concurrent-users": scalingArchitecture,
+};
+
+const clipOf = (src: string) => {
+  const poster = src.replace(/\.mp4$/, ".webp");
+  const frame = posters[`/public${poster}`]?.default;
+  if (!frame) throw new Error(`no first frame at ${poster}`);
+  return { src, poster, width: frame.width, height: frame.height };
+};
+
+const works = (await getCollection("works")).map(({ id, data }) => {
+  const image = files[`/public${data.thumbnail}`]?.default;
+  if (!image) throw new Error(`no thumbnail for ${id}`);
+  return {
+    id,
+    title: data.title,
+    date: data.date,
+    image,
+    clip: data.clip && clipOf(data.clip),
+    href: `/work/${id}/`,
+  };
+});
+
+const writings = (await getCollection("writings")).map(({ id, data }) => ({
+  id,
+  title: data.title,
+  date: data.date,
+  image: data.thumbnail,
+  clip: undefined,
+  href: `/writing/${id}/`,
+}));
+
+// Newest first, dealt left to right, so every row reads in date order.
+const cards = [...works, ...writings]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .map((card, order) => ({ ...card, order }));
+const columns = [0, 1, 2].map((column) =>
+  cards.filter(({ order }) => order % 3 === column),
+);
+
+const month = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 ---
 
-<section class="space-y-6">
-  <div class="max-w-xl mx-auto px-5.5 lg:px-0">
-    <div class="flex items-end justify-between border-b pb-2">
-      <h2 id="works" class="text-2xl text-foreground font-medium scroll-mt-16">works</h2>
-      <a
-        href={"/works/"}
-        class="inline-flex items-center gap-x-1 text-sm font-medium hover:text-foreground transition-colors group"
-      >
-        view all
-        <ArrowUpRight
-          class="size-3 transition-transform group-hover:-translate-y-[1px] group-hover:translate-x-[1px]"
-        />
-      </a>
-    </div>
-  </div>
-
-  <div class="lg:px-24 px-4">
-    <div
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-x-2"
-    >
-      {works.map((work) => <WorkCard work={work} compact loading="eager" />)}
+<section aria-label="works and writings">
+  <div class="px-2">
+    <div class="grid gap-2 md:grid-cols-3">
+      {
+        columns.map((column) => (
+          <div class="contents md:grid md:content-start md:gap-2">
+            {column.map(({ id, href, title, date, image, clip, order }) => (
+              <a
+                href={href}
+                style={`order:${order}`}
+                class="bg-card hover:bg-secondary focus-visible:outline-foreground block rounded-[12px] border p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <div class="overflow-hidden rounded-md">
+                  {clip ? (
+                    <video
+                      {...clip}
+                      data-clip
+                      class="h-auto w-full"
+                      preload="none"
+                      muted
+                      loop
+                      playsinline
+                      aria-hidden="true"
+                      tabindex="-1"
+                    />
+                  ) : drawings[id] ? (
+                    <Fragment set:html={drawings[id]} />
+                  ) : (
+                    <Image
+                      src={image}
+                      alt=""
+                      class="h-auto w-full"
+                      widths={[400, 800, 1200, 1600]}
+                      sizes="(max-width: 767px) 100vw, 33vw"
+                      loading={order < 3 ? "eager" : "lazy"}
+                    />
+                  )}
+                </div>
+                <div class="flex items-baseline justify-between gap-4 px-2 pt-3 pb-2 text-sm leading-normal md:max-lg:gap-2 md:max-lg:text-xs">
+                  {/* Smaller between md and lg, so long names still fit. */}
+                  <h2 class="text-foreground text-base leading-snug font-medium text-balance md:max-lg:text-sm">
+                    {title}
+                  </h2>
+                  <time
+                    datetime={date.toISOString().slice(0, 10)}
+                    class="text-muted-foreground flex-none"
+                  >
+                    {month.format(date)}
+                  </time>
+                </div>
+              </a>
+            ))}
+          </div>
+        ))
+      }
     </div>
   </div>
 </section>
+
+<script>
+  // Clips only play while they're on screen, and never for people who have
+  // asked for less motion.
+  let watcher: IntersectionObserver | undefined;
+
+  document.addEventListener("astro:page-load", () => {
+    watcher?.disconnect();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    watcher = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const video = target as HTMLVideoElement;
+        // play() rejects if it scrolls away first, which is fine.
+        if (isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    });
+    for (const video of document.querySelectorAll("video[data-clip]"))
+      watcher.observe(video);
+  });
+</script>

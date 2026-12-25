@@ -1,9 +1,7 @@
 ---
 import "~/styles/global.css";
 import Lightbox from "~/components/common/lightbox.astro";
-import Sidebar from "~/components/common/sidebar.astro";
 import { ClientRouter } from "astro:transitions";
-import Navbar from "~/components/common/navbar.astro";
 import { absoluteUrl, SITE } from "~/lib/seo";
 
 interface Props {
@@ -42,6 +40,8 @@ const shareImage = absoluteUrl(image, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#161616" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -131,8 +131,6 @@ const shareImage = absoluteUrl(image, Astro.site);
     <ClientRouter />
   </head>
   <body class="h-screen antialiased">
-    <Navbar />
-    <Sidebar />
     <div class="flex-1">
       <slot />
     </div>

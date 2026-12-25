@@ -28,8 +28,6 @@
   font-display: swap;
 }
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   /* Host Grotesk everywhere; Geist Mono only for code, which needs columns. */
   --font-sans: "Host Grotesk", sans-serif;
@@ -73,39 +71,40 @@
 }
 
 :root {
+  /* Dark is the only theme. */
   --radius: 0.625rem;
-  color-scheme: light;
-  --background: oklch(1 0 0); /* #fff */
-  --foreground: oklch(0 0 0); /* #000 */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0 0 0);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.961 0 0); /* #f2f2f2 */
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(0.961 0 0);
-  --muted-foreground: oklch(0.528 0 0); /* #6b6b6b */
-  --accent: oklch(0.961 0 0);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.913 0 0); /* #e2e2e2 */
-  --input: oklch(0.773 0 0); /* #b5b5b5 */
-  --ring: oklch(0.767 0 0); /* #b3b3b3 */
+  color-scheme: dark;
+  --background: #161616;
+  --foreground: #ededed;
+  --card: #1c1c1c;
+  --card-foreground: #ededed;
+  --popover: #1c1c1c;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #161616;
+  --secondary: #232323;
+  --secondary-foreground: #ededed;
+  --muted: #232323;
+  --muted-foreground: #a0a0a0;
+  --accent: #232323;
+  --accent-foreground: #ededed;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #2e2e2e;
+  --input: #3e3e3e;
+  --ring: #7e7e7e;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0 0 0);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.961 0 0);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(0.913 0 0);
-  --sidebar-ring: oklch(0.767 0 0);
+  --sidebar: #161616;
+  --sidebar-foreground: #ededed;
+  --sidebar-primary: #ededed;
+  --sidebar-primary-foreground: #161616;
+  --sidebar-accent: #232323;
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: #2e2e2e;
+  --sidebar-ring: #7e7e7e;
 }
 
 .marquee-container {
@@ -367,6 +366,11 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* On the root too, so overscroll and page changes never flash white. */
+  html {
+    @apply bg-background;
   }
 
   body {
