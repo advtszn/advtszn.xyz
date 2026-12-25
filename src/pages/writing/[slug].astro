@@ -1,8 +1,9 @@
 ---
-import Container from "~/components/common/container.astro";
+import BackHome from "~/components/common/back-home.astro";
 import Layout from "~/layouts/Layout.astro";
+import "~/styles/mdx.css";
 import { getCollection, render } from "astro:content";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-astro";
+import { ChevronLeft, ChevronRight } from "lucide-astro";
 import {
   absoluteUrl,
   breadcrumbSchema,
@@ -24,12 +25,11 @@ export async function getStaticPaths() {
   }));
 }
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+const month = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const { writing, prev, next } = Astro.props;
 const { Content } = await render(writing);
@@ -71,76 +71,66 @@ const jsonLd = serializeJsonLd(
     publishedTime: writing.data.date,
   }}
 >
-  <main>
-    <Container>
-      <div class="space-y-6">
-        <div class="mx-auto max-w-xl space-y-6">
-          <a
-            href="/"
-            class="text-muted-foreground hover:text-foreground group flex w-fit items-center pt-2 text-sm transition-colors"
-            ><ArrowLeft
-              size={16}
-              class="mr-1.5 transition-transform group-hover:-translate-x-0.5"
-            /> back home</a
-          >
-          <div
-            class="mb-12 flex flex-col gap-y-4"
-          >
-            <h1 class="text-foreground text-3xl font-medium">
-              {writing.data.title}
-            </h1>
-            <p
-              class="text-muted-foreground text-sm font-medium whitespace-nowrap tabular-nums"
+  <main
+    class="mx-auto w-full max-w-[692px] px-5 py-24"
+  >
+    {/* In the margin when there's room, above the title when there isn't. */}
+    <BackHome className="mb-10 xl:fixed xl:top-24 xl:left-6 xl:mb-0 2xl:left-12" />
+
+    <header class="mb-8">
+      <h1 class="text-foreground text-lg font-medium text-pretty">
+        {writing.data.title}
+      </h1>
+      <time
+        datetime={writing.data.date.toISOString().slice(0, 10)}
+        class="text-muted-foreground block text-base"
+      >
+        {month.format(writing.data.date)}
+      </time>
+    </header>
+
+    <article class="post">
+      <Content />
+    </article>
+
+    {
+      (prev || next) && (
+        <nav
+          aria-label="More writings"
+          class="mt-10 grid grid-cols-2 items-start gap-6 border-t pt-6"
+        >
+          {prev && (
+            <a
+              href={`/writing/${prev.id}/`}
+              rel="prev"
+              class="group flex min-w-0 flex-col gap-1 col-start-1 items-start"
             >
-              {formatDate(writing.data.date)}
-            </p>
-          </div>
-        </div>
-        <article class="mdx mb-16 space-y-6">
-          <Content />
-        </article>
-        {(prev || next) && (
-          <nav
-            aria-label="More writings"
-            class="border-border mx-auto mb-20 grid w-full max-w-4xl grid-cols-2 gap-6 border-t pt-8"
-          >
-            {prev && (
-              <a
-                href={`/writing/${prev.id}/`}
-                class="group col-start-1 flex flex-col items-start gap-y-2"
-              >
-                <span class="text-muted-foreground flex items-center gap-x-1 text-sm">
-                  <ChevronLeft
-                    size={16}
-                    class="transition-transform group-hover:-translate-x-0.5"
-                  />
-                  Previous
-                </span>
-                <span class="text-foreground/80 group-hover:text-foreground font-medium transition-colors">
-                  {prev.data.title}
-                </span>
-              </a>
-            )}
-            {next && (
-              <a
-                href={`/writing/${next.id}/`}
-                class="group col-start-2 flex flex-col items-end gap-y-2 text-right"
-              >
-                <span class="text-muted-foreground flex items-center gap-x-1 text-sm">
-                  Next
-                  <ChevronRight
-                    size={16}
-                    class="transition-transform group-hover:translate-x-0.5"
-                  />
-                </span>
-                <span class="text-foreground/80 group-hover:text-foreground font-medium transition-colors">
-                  {next.data.title}
-                </span>
-              </a>
-            )}
-          </nav>
-        )}
-      </div>
-    </Container>
+              <span class="text-muted-foreground group-hover:text-foreground flex items-center gap-x-1 text-sm transition-colors">
+                <ChevronLeft size={14} />
+                Previous
+              </span>
+              <span class="text-foreground font-medium text-pretty">
+                {prev.data.title}
+              </span>
+            </a>
+          )}
+          {next && (
+            <a
+              href={`/writing/${next.id}/`}
+              rel="next"
+              class="group flex min-w-0 flex-col gap-1 col-start-2 items-end text-right"
+            >
+              <span class="text-muted-foreground group-hover:text-foreground flex items-center gap-x-1 text-sm transition-colors">
+                Next
+                <ChevronRight size={14} />
+              </span>
+              <span class="text-foreground font-medium text-pretty">
+                {next.data.title}
+              </span>
+            </a>
+          )}
+        </nav>
+      )
+    }
   </main>
 </Layout>

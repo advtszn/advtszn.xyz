@@ -1,0 +1,165 @@
+@reference "./global.css";
+
+/* The body of a writing. Text sits in a narrow column; pictures and diagrams
+   break out of it. Case studies use .mdx in global.css instead. */
+@layer components {
+  .post {
+    @apply text-foreground text-base leading-6;
+  }
+
+  .post :is(p, ul, ol) {
+    @apply mb-4;
+  }
+
+  .post p {
+    text-wrap: pretty;
+  }
+
+  .post :is(h2, h3) {
+    @apply scroll-mt-24 leading-7 font-medium text-pretty;
+  }
+
+  .post h2 {
+    @apply mt-10 mb-3 text-xl;
+  }
+
+  .post h3 {
+    @apply mt-8 mb-2 text-lg;
+  }
+
+  .post strong {
+    @apply font-medium;
+  }
+
+  .post a {
+    @apply decoration-ring/60 hover:decoration-foreground font-medium underline decoration-[0.1em] underline-offset-[20%] transition-colors;
+    text-decoration-skip-ink: none;
+  }
+
+  .post ul {
+    @apply list-disc pl-4.5;
+  }
+
+  .post ol {
+    @apply list-decimal pl-4.5;
+  }
+
+  .post li {
+    @apply marker:text-muted-foreground my-1.5 pl-1.5;
+  }
+
+  /* Pictures and diagrams */
+  .post > img,
+  .post > figure:has(> div > svg, > img, > video) {
+    @apply my-5 ml-[50%] h-auto max-w-[min(100vw-2rem,60rem)] -translate-x-1/2;
+  }
+
+  /* Pictures keep the width on their tag, so small ones are never stretched
+     and nothing jumps while they load. Diagrams fill the space. */
+  .post > figure:has(> div > svg, > img, > video) {
+    @apply w-screen;
+  }
+
+  .post > img,
+  .post figure > :is(img, video, div:has(> svg)) {
+    @apply outline-border rounded-lg! outline-1 -outline-offset-1;
+  }
+
+  .post figure svg {
+    @apply h-auto w-full;
+  }
+
+  .post figcaption {
+    @apply text-muted-foreground mt-3 text-center text-sm text-balance;
+  }
+
+  .post .fig-num {
+    @apply mr-1.5;
+  }
+
+  /* Quotes: serif, with the opening mark hanging in the margin. */
+  .post blockquote {
+    @apply text-muted-foreground relative my-10 font-serif text-lg leading-[1.5];
+  }
+
+  .post :is(h2, h3) + blockquote {
+    @apply mt-4;
+  }
+
+  .post blockquote p {
+    @apply mb-0;
+  }
+
+  .post blockquote p + p {
+    @apply mt-4;
+  }
+
+  .post blockquote p:first-child::before,
+  .post blockquote p:last-child::after {
+    @apply text-foreground text-3xl select-none;
+  }
+
+  .post blockquote p:first-child::before {
+    content: "\201C";
+    @apply absolute top-0 -left-[0.5em] leading-none;
+  }
+
+  .post blockquote p:last-child::after {
+    /* The word joiner stops the mark from wrapping onto its own line. */
+    content: "\2060\201D";
+    @apply align-[-0.3em] leading-[0];
+  }
+
+  /* Code */
+  .post pre {
+    @apply border-border my-4 overflow-x-auto rounded-lg border py-2 font-mono text-xs leading-5;
+    background: var(--card) !important;
+    counter-reset: line;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+    tab-size: 2;
+  }
+
+  .post pre code {
+    @apply grid w-fit min-w-full;
+  }
+
+  .post pre .line {
+    @apply pr-3 pl-2;
+  }
+
+  .post pre .line::before {
+    content: counter(line);
+    counter-increment: line;
+    @apply text-ring mr-4 inline-block w-5 text-right tabular-nums select-none;
+  }
+
+  .post :not(pre) > code {
+    @apply bg-secondary rounded-sm px-[0.3em] py-[0.15em] font-mono text-[0.875em];
+  }
+
+  /* Tables fill the column, and scroll sideways when they don't fit. */
+  .post figure:has(table) {
+    @apply my-6 overflow-x-auto;
+  }
+
+  .post table {
+    @apply w-full text-sm;
+  }
+
+  .post tr {
+    @apply border-border border-b;
+  }
+
+  .post :is(th, td) {
+    @apply py-2 pr-6 align-baseline tabular-nums last:pr-0;
+  }
+
+  .post td a {
+    @apply whitespace-nowrap;
+  }
+
+  .post th {
+    @apply text-muted-foreground text-left font-medium whitespace-nowrap;
+  }
+}

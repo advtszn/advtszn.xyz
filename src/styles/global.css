@@ -33,6 +33,8 @@
   --font-sans: "Host Grotesk", sans-serif;
   --font-prose: "Host Grotesk", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Only for quotes in writings. */
+  --font-serif: Georgia, "Times New Roman", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
