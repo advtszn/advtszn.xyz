@@ -86,9 +86,9 @@
     @apply mr-1.5;
   }
 
-  /* Quotes: serif, with the opening mark hanging in the margin. */
+  /* Quotes: serif, with both marks in line with the text. */
   .mdx blockquote:not(.twitter-tweet) {
-    @apply text-muted-foreground relative my-10 font-serif text-base leading-[1.5] md:text-lg;
+    @apply text-muted-foreground my-10 font-serif text-base leading-[1.5] md:text-lg;
   }
 
   .mdx :is(h2, h3) + blockquote {
@@ -103,20 +103,19 @@
     @apply mt-4;
   }
 
+  /* The word joiners stop a mark from ending up on a line of its own. */
   .mdx blockquote:not(.twitter-tweet) p:first-child::before,
   .mdx blockquote:not(.twitter-tweet) p:last-child::after {
-    @apply text-foreground text-3xl select-none;
+    @apply text-foreground align-[-0.3em] text-3xl leading-[0] select-none;
   }
 
   .mdx blockquote:not(.twitter-tweet) p:first-child::before {
-    content: "\201C";
-    @apply absolute top-0 -left-[0.5em] leading-none;
+    content: "\201C\2060";
+    @apply mr-0.5;
   }
 
   .mdx blockquote:not(.twitter-tweet) p:last-child::after {
-    /* The word joiner stops the mark from wrapping onto its own line. */
     content: "\2060\201D";
-    @apply align-[-0.3em] leading-[0];
   }
 
   /* Code */
