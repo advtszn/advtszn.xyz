@@ -29,9 +29,9 @@ const neighbour = (writing?: CollectionEntry<"writings">) =>
 const { writing, prev, next } = Astro.props;
 const { Content } = await render(writing);
 
-// Share cards, 1200×630 and named after the post. Sharing apps don't show svgs,
+// Share cards, named after the post. Sharing apps don't show svgs,
 // so this can't be the thumbnail. A post without one gets the site's card.
-const cards = Object.keys(import.meta.glob("/public/images/writing/*.{png,jpg}"));
+const cards = Object.keys(import.meta.glob("/public/images/writing/*.{png,jpg,jpeg}"));
 const image =
   cards
     .find((file) => file.replace(/^.*\/|\.\w+$/g, "") === writing.id)
