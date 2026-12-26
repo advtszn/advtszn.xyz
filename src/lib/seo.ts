@@ -36,23 +36,6 @@ export const absoluteUrl = (path: string, site: URL | undefined): string => {
 export const serializeJsonLd = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, "\\u003c");
 
-/**
- * As many whole sentences as fit in a search result, and always the first one,
- * so a long overview isn't cut off halfway through a word.
- */
-export const toMetaDescription = (text: string, max = 160): string => {
-  const [first = text, ...rest] = text.match(/.+?[.!?](?=\s|$)/g) ?? [];
-  return rest
-    .reduce(
-      ({ out, full }, sentence) =>
-        full || out.length + sentence.length > max
-          ? { out, full: true }
-          : { out: out + sentence, full },
-      { out: first, full: false },
-    )
-    .out.trim();
-};
-
 type Graph = Record<string, unknown>;
 
 export const personSchema = (site: URL | undefined): Graph => ({

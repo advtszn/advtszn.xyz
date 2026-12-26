@@ -32,6 +32,8 @@ const works = defineCollection({
     thumbnail: z.string(),
     /** Silent loop for the homepage. Needs its first frame beside it as .webp. */
     clip: z.string().endsWith(".mp4").optional(),
+    /** What it does, for search results and share cards. Not shown on the page. */
+    description: z.string(),
     overview: z.string(),
   }),
 });

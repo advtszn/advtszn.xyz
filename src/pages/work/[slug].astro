@@ -11,7 +11,6 @@ import {
   breadcrumbSchema,
   graph,
   serializeJsonLd,
-  toMetaDescription,
 } from "~/lib/seo";
 
 export const getStaticPaths = (async () => {
@@ -38,7 +37,7 @@ const jsonLd = serializeJsonLd(
       "@id": `${Astro.url.href}#work`,
       name: work.data.title,
       headline: work.data.title,
-      description: work.data.overview,
+      description: work.data.description,
       datePublished: work.data.date.toISOString(),
       genre: work.data.category,
       keywords: work.data.tech.join(", "),
@@ -65,7 +64,7 @@ const jsonLd = serializeJsonLd(
   jsonLd={jsonLd}
   content={{
     title: `${work.data.title} | advait.`,
-    description: toMetaDescription(work.data.overview),
+    description: work.data.description,
     type: "article",
     image: work.data.thumbnail,
     publishedTime: work.data.date,
