@@ -1,10 +1,7 @@
 ---
-import BackHome from "~/components/common/back-home.astro";
 import Layout from "~/layouts/Layout.astro";
 import { Image } from "astro:assets";
-import BlurImage from "~/components/common/blur-image.astro";
 import { generateLQIPFromPath } from "~/lib/lqip";
-import { cn } from "~/lib/utils";
 import path from "path";
 import { breadcrumbSchema, graph, serializeJsonLd } from "~/lib/seo";
 
@@ -28,73 +25,75 @@ import zillionaire from "~/assets/gfx/zillionaire.webp";
 import ericreprid from "~/assets/gfx/ericreprid.webp";
 
 const assetsDir = path.join(process.cwd(), "src/assets/gfx");
+const blurOf = (file: string) =>
+  generateLQIPFromPath(path.join(assetsDir, file), { blur: 1 });
 
 const images = await Promise.all([
   {
     src: MILLENIUM,
     alt: "y2k poster titled MILLENIUM — man in chrome sunglasses and a cross chain under acid-yellow graffiti type",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "MILLENIUM.webp")),
+    lqip: await blurOf("MILLENIUM.webp"),
   },
   {
     src: TAKEOVER,
     alt: "pink 'y2k takeover' poster with warped chrome CULTURE type and a sepia photo of a hand reaching at the camera",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "TAKEOVER.webp")),
+    lqip: await blurOf("TAKEOVER.webp"),
   },
   {
     src: freedom,
     alt: "black grunge poster reading 'embrace your freedom.' — a monarch butterfly whose body is a bullet",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "freedom.webp")),
+    lqip: await blurOf("freedom.webp"),
   },
   {
     src: illicit,
     alt: "grainy black-and-white poster titled ILLICIT with gothic 'durag activity' type and a blurred fisheye portrait",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "illicit.webp")),
+    lqip: await blurOf("illicit.webp"),
   },
   {
     src: insanity,
     alt: "red-on-grey poster repeating INSANITY over a halftone still of a man holding a revolver to his head",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "insanity.webp")),
+    lqip: await blurOf("insanity.webp"),
   },
 
   {
     src: ericreprid,
     alt: "cover art for eric reprid's '3ternity' — blurred portrait under dripping chrome metal type",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "ericreprid.webp")),
+    lqip: await blurOf("ericreprid.webp"),
   },
   {
     src: kendrick,
     alt: "black-and-white kendrick lamar poster with hand-drawn type, butterflies and 'good kid maad city' scrawls",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "kendrick.webp")),
+    lqip: await blurOf("kendrick.webp"),
   },
   {
     src: redemption,
     alt: "poster titled REDEMPTION in chromatic warped type — a glowing blue-green hand outstretched on black",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "redemption.webp")),
+    lqip: await blurOf("redemption.webp"),
   },
   {
     src: wanted,
     alt: "mint-green y2k WANTED poster styled as a bounty card, 'offence: promoted y2k, bounty: $2k'",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "wanted.webp")),
+    lqip: await blurOf("wanted.webp"),
   },
   {
     src: zillionaire,
     alt: "pink monochrome poster 'zillionaire — we create culture', a woman covering her face with ringed, long-nailed fingers",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "zillionaire.webp")),
+    lqip: await blurOf("zillionaire.webp"),
   },
   {
     src: intongues,
     alt: "reimagined cover for joji's 'in tongues' EP — smoky figure on burnt orange with a serif tracklist",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "intongues.webp")),
+    lqip: await blurOf("intongues.webp"),
   },
   {
     src: LOVE,
     alt: "halftone orange-on-black poster titled LOVE — a couple about to kiss beside pressed carnations, captioned 'i just enjoy you <3'",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "LOVE.webp")),
+    lqip: await blurOf("LOVE.webp"),
   },
   {
     src: bitsm,
     alt: "back cover for travis scott's 'birds in the trap sing mcknight' — a winged stone angel in fog under yellow italic type with the tracklist",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "bitsm.webp")),
+    lqip: await blurOf("bitsm.webp"),
   },
   {
     src: chaarDiwaari,
@@ -106,24 +105,31 @@ const images = await Promise.all([
   {
     src: elDiablo,
     alt: "acid-green poster titled EL DIABLO on black grain — a cross-marked balaclava beside a robed figure and a dictionary blurb on the devil",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "el-diablo.webp")),
+    lqip: await blurOf("el-diablo.webp"),
   },
   {
     src: grow,
     alt: "orange-on-charcoal riso-style poster reading 'allow yourself to grow' — a child silhouetted among bare trees",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "grow.webp")),
+    lqip: await blurOf("grow.webp"),
   },
   {
     src: karma,
     alt: "washed bone-white poster titled KARMA — a winged angel statue shouldering a cross, ringed by small black sun glyphs",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "karma.webp")),
+    lqip: await blurOf("karma.webp"),
   },
   {
     src: speed,
     alt: "crimson-tinted SPEED poster — a widebody sports car mid-drift under lightning, captioned 'speed = distance / time'",
-    lqip: await generateLQIPFromPath(path.join(assetsDir, "speed.webp")),
+    lqip: await blurOf("speed.webp"),
   },
 ]);
+
+// Dealt left to right, so the wall reads in rows. Phones get one column.
+const columns = [0, 1, 2].map((column) =>
+  images
+    .map((image, order) => ({ ...image, order }))
+    .filter(({ order }) => order % 3 === column),
+);
 
 const jsonLd = serializeJsonLd(
   graph([
@@ -153,39 +159,53 @@ const jsonLd = serializeJsonLd(
       "y2k posters, grunge prints and reimagined album covers, from back when i did graphic design.",
   }}
 >
-  <main class="space-y-6 py-8 pb-12 lg:py-12">
-    <div class="mx-auto max-w-xl space-y-4 px-5.5 lg:px-0">
-      <BackHome />
-      <h1
-        class="text-2xl font-medium text-foreground border-b pb-2"
+  <main class="p-2">
+    <header class="flex px-2 pt-2 pb-4">
+      <a
+        href="/"
+        aria-label="advait., back home"
+        class="text-foreground hover:text-muted-foreground -my-2 flex items-center gap-1.5 py-2 text-xl leading-5.5 font-semibold tracking-tighter transition-colors"
       >
-        archive
-      </h1>
-    </div>
-
-    <div class="px-5.5 lg:px-24">
-        <div
-          id="masonry"
-          class={cn(
-            "gap-x-2 leading-0",
-            "[-moz-column-count:2] [-moz-column-gap:8px] [-webkit-column-count:2] [-webkit-column-gap:8px] [column-count:2]",
-            "md:[-moz-column-count:3] md:[-webkit-column-count:3] md:[column-count:3]",
-          )}
-        >
-          {
-            images.map(({ src, alt, lqip }) => (
-              <BlurImage
-                src={src.src}
-                lqip={lqip}
-                alt={alt}
-                width={src.width}
-                height={src.height}
-                class="mb-3 h-auto w-full cursor-zoom-in rounded"
-                data-full={src.src}
-              />
-            ))
-          }
-        </div>
+        <img
+          src="/favicon-96.png"
+          class="rounded-full border"
+          alt=""
+          width="24"
+          height="24"
+        />
+        advait.
+      </a>
+      <h1 class="sr-only">archive</h1>
+    </header>
+    <div class="grid gap-2 md:grid-cols-3">
+      {
+        columns.map((column) => (
+          <div class="contents md:grid md:content-start md:gap-2">
+            {column.map(({ src, alt, lqip, order }) => (
+              <div
+                style={`order:${order}`}
+                class="relative overflow-hidden"
+              >
+                {/* Stands in while the art loads. */}
+                <img
+                  src={lqip}
+                  alt=""
+                  aria-hidden="true"
+                  class="absolute inset-0 size-full scale-125 object-cover blur-2xl"
+                />
+                <Image
+                  src={src}
+                  alt={alt}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  loading={order < 3 ? "eager" : "lazy"}
+                  class="relative h-auto w-full"
+                />
+              </div>
+            ))}
+          </div>
+        ))
+      }
     </div>
   </main>
 </Layout>
