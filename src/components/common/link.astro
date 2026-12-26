@@ -5,18 +5,29 @@ type Props = {
   href: string;
   className?: string;
   target?: "_blank" | "_parent" | "_self" | "_top";
+  /** "quiet" is grey with no underline, and turns white on hover. */
+  variant?: "underline" | "quiet";
 };
 
-const { href, className, target = "_self" } = Astro.props;
+const {
+  href,
+  className,
+  target = "_self",
+  variant = "underline",
+} = Astro.props;
+
+const variants = {
+  underline:
+    "underline underline-offset-2 text-foreground decoration-muted-foreground hover:decoration-foreground font-medium",
+  quiet:
+    "text-muted-foreground hover:text-foreground focus-visible:text-foreground",
+};
 ---
 
+{/* No space around the slot, or it shows up before the next full stop. */}
 <a
   href={href}
   target={target}
-  class={cn(
-    "underline underline-offset-2 transition-colors text-foreground decoration-muted-foreground hover:decoration-foreground font-medium",
-    className,
-  )}
+  class={cn("transition-colors", variants[variant], className)}
+  ><slot /></a
 >
-  <slot />
-</a>

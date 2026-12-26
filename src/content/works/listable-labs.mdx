@@ -1,7 +1,6 @@
 ---
 title: Listable Labs
 category: work
-role: backend
 tech:
   - typescript
   - nodejs
@@ -10,11 +9,12 @@ tech:
   - react router
 url: https://listablelabs.com
 date: 2026-01-29
-featured: true
 thumbnail: /images/listable-labs/thumbnail.png
-timeline: 3 months
-overview: Listable Labs is an AEO/GEO analytics platform that tracks how brands appear in LLM responses - share of voice, competitor mentions, geographic performance, and actionable recommendations to boost presence.
-contribution: Owned backend for the product. Built the evaluation pipeline to classify LLM responses into the metrics. Implemented lock-based background jobs using MongoDB. Built multi-tenant blog infrastructure with custom domains and DNS verification flow.
+overview: >-
+  Listable Labs is an AEO/GEO analytics platform that tracks how brands appear in LLM
+  responses. I owned the backend, including the evaluation pipeline that classifies those
+  responses, lock-based background jobs on MongoDB, and multi-tenant blogs with custom
+  domains and DNS verification.
 ---
 
 import Screenshot from "~/components/common/screenshot.astro";
@@ -56,25 +56,21 @@ The final version evaluates responses as users see them (response that you'd get
 
 ## Background Jobs Without a Queue
 
-All of this runs on background workers, and the obvious move was BullMQ or an equivalent. We skipped it because every queue library means another piece of infrastructure to run (Redis, in BullMQ's case) and MongoDB was already there.
+All of this runs on background workers, without BullMQ. The prompts collection is the queue. Each worker is an infinite while loop that claims work with a single atomic `findOneAndUpdate`. Atomicity of the update is the mutual exclusion; two workers can race for the same prompt but Mongo guarantees only one wins.
 
-Instead the prompts collection is the queue. Each worker is an infinite while loop that claims work with a single atomic `findOneAndUpdate`: find a prompt that's active, due for evaluation, and either unlocked or holding a lock older than the timeout, then set its lock timestamp in the same operation. Atomicity of the update is the mutual exclusion; two workers can race for the same prompt but Mongo guarantees only one wins.
-
-A sort on priority and last-run time gives fair scheduling, a reaper marks runs that exceeded the lock timeout so crashed workers can't strand a prompt forever, and every run is audited into a jobs collection with a ULID run id, status log and the worker's pid and hostname. The same claim-with-a-lock pattern got reused for DNS verification and article generation workers.
+A sort on priority and last-run time gives fair scheduling, a reaper marks runs that exceeded the lock timeout so crashed workers can't strand a prompt forever.
 
 ## Multi-Tenant Blogs
 
 <Screenshot src={multiTenantArchitecture} alt="Blog multi-tenancy sequence diagram: dashboard connects a domain, backend stores the CNAME record, a job polls for propagation, and the blog frontend resolves tenants from the Host header" />
 
-Every project gets a hosted, GEO-optimized blog on its own domain. Honestly, this part was the most interesting one and simpler than it looked: connect a domain, add a CNAME record, and a background job verifies it.
+Every project gets a hosted blog on its own domain for LLMs to discover the brand. Honestly, this part was the most interesting one and simpler than it looked.
 
-Checking DNS records directly breaks the moment a domain sits behind a proxy like Cloudflare, since the CNAME is never visible. So instead of verifying the record, the job verifies the result: it requests the domain and checks for a challenge that only our frontend serves; if it comes back, the domain demonstrably routes to us. Domains get revalidated periodically, and TLS certificates are issued on demand via Caddy, so there's no provisioning step.
+Checking DNS records directly doesn't work for domains proxied behind Cloudflare or similar. So instead of verifying the record, the job verifies the result: it requests the domain and checks for a challenge that only our frontend serves; if it comes back, the domain demonstrably routes to us.
 
-Once verified, one frontend serves every tenant. On each request the frontend reads its own Host header and calls the backend with that hostname; a backend middleware looks the domain up, resolves it to a project, and attaches that `projectId` onto the request context before any handler runs.
+Once verified, one frontend serves every tenant. On each request a backend middleware reads the `Host` header, looks up the project with that domain and attaches that `projectId` onto the request context for the handlers to scope thier queries.
 
-From there the handlers are tenant-agnostic, so the exact same code path serves a different blog depending only on which domain the request came in on.
-
-What does that challenge actually guarantee? The obvious worry is a malicious actor standing up a site at the requested domain and serving us the nonce. To do that they’d have to make the challenge endpoint return the header, which means controlling either the domain’s DNS or the server it already resolves to. Anyone with that level of control can already do far worse than claim a blog, so domain control is the right gate.
+What does that challenge actually guarantee? The obvious worry is a malicious actor standing up a site at the requested domain and serving us the nonce. To do that they’d have to make the challenge endpoint return the header, which means controlling either the domain’s DNS or the server it already resolves to. Anyone with that level of control can already do far worse than claim a blog.
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
   <Screenshot src={dashboardArticles} alt="Articles table showing published blog content" />
@@ -83,14 +79,14 @@ What does that challenge actually guarantee? The obvious worry is a malicious ac
 
 ## Closing the Loop with Google Search Console
 
-Published articles are only useful if they get indexed, so the last piece connects each project to Google Search Console. The OAuth tokens are stored per project with automatic refresh, and the integration handles both GSC property styles (domain properties and URL-prefix properties) when matching the connected blog domain against the user's Search Console account. On publish, the blog's sitemap gets submitted against the matched property, so new articles enter Google's crawl queue without anyone opening Search Console.
+Published articles are only useful if they get indexed, so the last piece connects each project to Google Search Console. The OAuth tokens are stored per project with automatic refresh and the integration handles both GSC property styles (domain properties and URL-prefix properties) when matching the connected blog domain against the user's Search Console account. On publish, the blog's sitemap gets submitted against the matched property, so new articles enter Google's crawl queue without anyone opening Search Console.
 
 <Screenshot src={accountIntegrations} alt="Account integrations page showing Google Search Console connection" />
 
 
 ## Visuals
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-12 place-items-center">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-2 place-items-center">
   <Screenshot src={dashboardOverview} alt="Listable Labs dashboard overview with active projects and article metrics" />
   <Screenshot src={dashboardVisibility} alt="Listable Labs visibility metrics showing share of voice and average position" />
   <Screenshot src={dashboardMentions} alt="Listable Labs mention metrics across LLM providers with position distribution" />

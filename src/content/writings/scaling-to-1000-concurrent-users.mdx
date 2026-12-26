@@ -2,10 +2,11 @@
 title: scaling an api to 1000 concurrent users
 description: A journey of taking a content platform's API from a 55% success rate and 22s p95 to 100% and 777ms under 1000 concurrent users.
 date: 2026-07-28
+thumbnail: ./images/scaling-architecture.svg
 ---
 
-import Screenshot from "~/components/common/screenshot.astro";
-import architecture from "./images/scaling-architecture.svg";
+import IsoDiagram from "~/components/common/iso-diagram.astro";
+import architecture from "./images/scaling-architecture.svg?raw";
 
 the first time i pointed 1000 virtual users at our staging API, more than half the requests failed. success rate 54.82%, p95 latency of 22 seconds, and 16,437 failed requests in a five-minute window. none of the failures were the server errors i expected. 90.6% of them were something called an EOF.
 
@@ -13,7 +14,7 @@ this is the log of how i got from there to a 99.96% success rate and a 777ms p95
 
 the platform is a content site: articles, quizzes, polls, communities, leaderboards. and the tech stack is in the diagram below.
 
-<Screenshot src={architecture} lightbox={false} fig="0.1" alt="Request path on a single 2-core EC2 box: users to nginx, proxied to two Node.js cluster workers, reaching out to MongoDB Atlas and Redis" />
+<IsoDiagram svg={architecture} fig="0.1" />
 
 everything runs on a single EC2 instance with 2 CPU cores. MongoDB lives on Atlas, Redis handles leaderboard caching. i drove load with k6, simulating 1000 concurrent users across three flows: browsing (60%), quizzes (25%), and social engagement (15%).
 

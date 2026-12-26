@@ -1,0 +1,174 @@
+@reference "./global.css";
+
+/* Tailwind's own order, repeated here because this file can load first, and
+   then its reset would win over everything below. */
+@layer theme, base, components, utilities;
+
+/* The body of a writing or a project. Text sits in a narrow column; pictures,
+   videos and diagrams break out of it. */
+@layer components {
+  .mdx {
+    @apply text-foreground text-base md:text-lg;
+  }
+
+  .mdx :is(p, ul, ol) {
+    @apply mb-4 md:mb-5;
+  }
+
+  .mdx p {
+    text-wrap: pretty;
+  }
+
+  .mdx :is(h2, h3) {
+    @apply scroll-mt-24 font-medium text-pretty;
+  }
+
+  .mdx h2 {
+    @apply mt-10 mb-3 text-xl md:text-2xl;
+  }
+
+  .mdx h3 {
+    @apply mt-8 mb-2 text-lg md:text-xl;
+  }
+
+  .mdx strong {
+    @apply font-medium;
+  }
+
+  .mdx a {
+    @apply decoration-ring/60 hover:decoration-foreground font-medium underline decoration-[0.1em] underline-offset-[20%] transition-colors;
+    text-decoration-skip-ink: none;
+  }
+
+  .mdx ul {
+    @apply list-disc pl-4.5;
+  }
+
+  .mdx ol {
+    @apply list-decimal pl-4.5;
+  }
+
+  .mdx li {
+    @apply marker:text-muted-foreground my-1.5 pl-1.5;
+  }
+
+  /* Pictures and diagrams */
+  .mdx > :is(img, div),
+  .mdx > figure:has(> div > svg, > img, > video) {
+    @apply my-5 ml-[50%] h-auto max-w-[min(100vw-2rem,60rem)] -translate-x-1/2;
+  }
+
+  /* Pictures keep the width on their tag, so small ones are never stretched
+     and nothing jumps while they load. Diagrams fill the space. */
+  .mdx > div,
+  .mdx > figure:has(> div > svg, > img, > video) {
+    @apply w-screen;
+  }
+
+  .mdx > img,
+  .mdx figure > :is(img, video, div:has(> svg)) {
+    @apply outline-border rounded-lg! outline-1 -outline-offset-1;
+  }
+
+  .mdx figure > :is(img, video) {
+    @apply mx-auto h-auto max-w-full;
+  }
+
+  .mdx figure svg {
+    @apply h-auto w-full;
+  }
+
+  .mdx figcaption {
+    @apply text-muted-foreground mt-3 text-center text-sm text-balance;
+  }
+
+  .mdx .fig-num {
+    @apply mr-1.5;
+  }
+
+  /* Quotes: serif, with the opening mark hanging in the margin. */
+  .mdx blockquote:not(.twitter-tweet) {
+    @apply text-muted-foreground relative my-10 font-serif text-base leading-[1.5] md:text-lg;
+  }
+
+  .mdx :is(h2, h3) + blockquote {
+    @apply mt-4;
+  }
+
+  .mdx blockquote p {
+    @apply mb-0;
+  }
+
+  .mdx blockquote p + p {
+    @apply mt-4;
+  }
+
+  .mdx blockquote:not(.twitter-tweet) p:first-child::before,
+  .mdx blockquote:not(.twitter-tweet) p:last-child::after {
+    @apply text-foreground text-3xl select-none;
+  }
+
+  .mdx blockquote:not(.twitter-tweet) p:first-child::before {
+    content: "\201C";
+    @apply absolute top-0 -left-[0.5em] leading-none;
+  }
+
+  .mdx blockquote:not(.twitter-tweet) p:last-child::after {
+    /* The word joiner stops the mark from wrapping onto its own line. */
+    content: "\2060\201D";
+    @apply align-[-0.3em] leading-[0];
+  }
+
+  /* Code */
+  .mdx pre {
+    @apply border-border my-4 overflow-x-auto rounded-lg border py-2 font-mono text-sm leading-6;
+    background: var(--card) !important;
+    counter-reset: line;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+    tab-size: 2;
+  }
+
+  .mdx pre code {
+    @apply grid w-fit min-w-full;
+  }
+
+  .mdx pre .line {
+    @apply pr-3 pl-2;
+  }
+
+  .mdx pre .line::before {
+    content: counter(line);
+    counter-increment: line;
+    @apply text-ring mr-4 inline-block w-5 text-right tabular-nums select-none;
+  }
+
+  .mdx :not(pre) > code {
+    @apply bg-secondary rounded-sm px-[0.3em] py-[0.15em] font-mono text-[0.875em];
+  }
+
+  /* Tables fill the column, and scroll sideways when they don't fit. */
+  .mdx figure:has(table) {
+    @apply my-6 overflow-x-auto;
+  }
+
+  .mdx table {
+    @apply w-full text-sm md:text-base;
+  }
+
+  .mdx tr {
+    @apply border-border border-b;
+  }
+
+  .mdx :is(th, td) {
+    @apply py-2 pr-6 align-baseline tabular-nums last:pr-0;
+  }
+
+  .mdx td a {
+    @apply whitespace-nowrap;
+  }
+
+  .mdx th {
+    @apply text-muted-foreground text-left font-medium whitespace-nowrap;
+  }
+}

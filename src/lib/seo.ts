@@ -8,13 +8,14 @@ export const SITE = {
   author: "advait",
   handle: "@advtszn",
   email: "hey@advtszn.xyz",
-  jobTitle: "multidisciplinary engineer",
+  jobTitle: "software engineer",
+  worksFor: { name: "wldd", url: "https://wldd.in" },
   sameAs: ["https://x.com/advtszn", "https://github.com/advtszn", "https://cal.com/advtszn"],
 } as const;
 
 /**
  * Builds the absolute URL for a path. Every route is emitted as a directory
- * (`/works/index.html`), so canonicals, `og:url` and the sitemap all have to
+ * (`/archive/index.html`), so canonicals, `og:url` and the sitemap all have to
  * agree on the trailing slash or they advertise two URLs per page.
  */
 export const absoluteUrl = (path: string, site: URL | undefined): string => {
@@ -35,6 +36,23 @@ export const absoluteUrl = (path: string, site: URL | undefined): string => {
 export const serializeJsonLd = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, "\\u003c");
 
+/**
+ * As many whole sentences as fit in a search result, and always the first one,
+ * so a long overview isn't cut off halfway through a word.
+ */
+export const toMetaDescription = (text: string, max = 160): string => {
+  const [first = text, ...rest] = text.match(/.+?[.!?](?=\s|$)/g) ?? [];
+  return rest
+    .reduce(
+      ({ out, full }, sentence) =>
+        full || out.length + sentence.length > max
+          ? { out, full: true }
+          : { out: out + sentence, full },
+      { out: first, full: false },
+    )
+    .out.trim();
+};
+
 type Graph = Record<string, unknown>;
 
 export const personSchema = (site: URL | undefined): Graph => ({
@@ -45,7 +63,16 @@ export const personSchema = (site: URL | undefined): Graph => ({
   url: absoluteUrl("/", site),
   email: `mailto:${SITE.email}`,
   jobTitle: SITE.jobTitle,
+  worksFor: { "@type": "Organization", ...SITE.worksFor },
   sameAs: [...SITE.sameAs],
+});
+
+/** The person again, short enough to repeat as the author of each page. */
+export const authorSchema = (site: URL | undefined): Graph => ({
+  "@type": "Person",
+  "@id": `${absoluteUrl("/", site)}#person`,
+  name: SITE.author,
+  url: absoluteUrl("/", site),
 });
 
 export const websiteSchema = (site: URL | undefined): Graph => ({
@@ -65,20 +92,6 @@ export const breadcrumbSchema = (crumbs: [string, string][], site: URL | undefin
     position: i + 1,
     name,
     item: absoluteUrl(path, site),
-  })),
-});
-
-export const itemListSchema = (
-  items: { name: string; path: string }[],
-  site: URL | undefined,
-): Graph => ({
-  "@type": "ItemList",
-  numberOfItems: items.length,
-  itemListElement: items.map(({ name, path }, i) => ({
-    "@type": "ListItem",
-    position: i + 1,
-    name,
-    url: absoluteUrl(path, site),
   })),
 });
 
