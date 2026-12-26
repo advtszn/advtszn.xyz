@@ -36,7 +36,6 @@ const works = defineCollection({
     clip: z.string().endsWith(".mp4").optional(),
     timeline: z.string(),
     overview: z.string(),
-    contribution: z.string(),
   }),
 });
 

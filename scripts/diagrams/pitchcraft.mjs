@@ -1,10 +1,6 @@
-// PitchCraft orchestrator-worker, as an isometric line figure in the style of
-// Linear's "Fig 0.x" illustrations: hairline outlines on paper, no shading.
-//
-//   brand card -> ROOT cube -> three worker cubes -> write-artifact cube -> deck
-//
-// The deck is a run of stepped slides. Connectors lie on the floor plane and
-// carry a slow dash that runs in the direction of the work.
+// PitchCraft orchestrator-worker as an isometric line figure.
+// The root sits in the middle: three researchers behind it, each answering on
+// the line it was asked on, then the writer, then the deck in front.
 //
 // Build: node scripts/diagrams/pitchcraft.mjs
 // Writes: src/assets/images/pitchcraft/orchestrator.svg
@@ -12,168 +8,162 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as k from "./kit/iso-kit.mjs";
+import { figure, k } from "./lib.mjs";
+import { motionStyle, wired } from "./motion.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "../../src/assets/images/pitchcraft/orchestrator.svg");
 
-const WIDTH = 960;
-const HEIGHT = 460;
+const COL = 128; // from one column to the next
+const ROW = 118;
+const W = 76;
+const D = 46;
+const H = 28;
+const ROOT_H = 38;
 
-// World plan, x along the flow, y across it, z up. Units are arbitrary.
-const CUBE = 40;
-const LONG = 80;
-const card = { x: -404, y: -24, w: 48, d: 48, r: 3 };
-const root = { x: -300, y: -20, w: LONG, d: CUBE, r: 4 };
-const workers = [-108, -20, 68].map((y) => ({ x: -156, y, w: LONG, d: CUBE, r: 4 }));
-const writer = { x: -10, y: -20, w: LONG, d: CUBE, r: 4 };
-const ROOT_H = 46;
-const WORKER_H = 30;
-const WRITER_H = 46;
-const CARD_H = 3;
+const plan = (col, row, w = W, d = D) => ({
+  x: col * COL + (W - w) / 2,
+  y: row * ROW + (D - d) / 2,
+  w,
+  d,
+  r: 4,
+});
 
-// The deck: slides standing on their long edge, tallest first.
-const SLIDES = Array.from({ length: 7 }, (_, i) => ({
-  plan: { x: 108 + i * 9, y: -26, w: 2.4, d: 52, r: 1 },
-  h: 56 - i * 7,
-}));
+const brand = plan(0, 0);
+const social = plan(1, 0);
+const competitor = plan(2, 0);
+const brief = { ...plan(0, 1, 48, 48), r: 3 };
+const root = plan(1, 1, 80, 52);
+const writer = plan(2, 1);
+const deck = { ...plan(2, 2, 72, 50), y: 2 * ROW - 14 };
+const SLIDE_H = 40;
 
-const extremes = [
-  ...k.boxCorners(card, 0, CARD_H),
-  ...k.boxCorners(root, 0, ROOT_H),
-  ...workers.flatMap((w) => k.boxCorners(w, 0, WORKER_H)),
-  ...k.boxCorners(writer, 0, WRITER_H),
-  ...SLIDES.flatMap((s) => k.boxCorners(s.plan, 0, s.h)),
+const F = figure({
+  width: 960,
+  height: 500,
+  extremes: [
+    ...[brand, competitor, writer].flatMap((b) => k.boxCorners(b, 0, H)),
+    ...k.boxCorners(brief, 0, 3),
+    ...k.boxCorners(deck, 0, SLIDE_H),
+  ],
+  pad: 26,
+  azimuth: 45,
+});
+const { P, at, slab, card, doc } = F;
+
+const cx = (b) => b.x + b.w / 2;
+const cy = (b) => b.y + b.d / 2;
+const east = (b) => b.x + b.w;
+const south = (b) => b.y + b.d;
+
+const AISLE = south(social) + 18; // where the lines to the researchers part
+const ask = (id, worker) => ({
+  from: "root",
+  to: id,
+  at: 1,
+  back: 2,
+  path: [
+    [cx(root), root.y],
+    ...(worker === social
+      ? []
+      : [
+          [cx(root), AISLE],
+          [cx(worker), AISLE],
+        ]),
+    [cx(worker), south(worker)],
+  ],
+});
+
+const edges = [
+  {
+    from: "brief",
+    to: "root",
+    at: 0,
+    path: [
+      [east(brief), cy(brief)],
+      [root.x, cy(root)],
+    ],
+  },
+  ask("brand", brand),
+  ask("social", social),
+  ask("competitor", competitor),
+  {
+    from: "root",
+    to: "writer",
+    at: 3,
+    path: [
+      [east(root), cy(root)],
+      [writer.x, cy(writer)],
+    ],
+  },
+  {
+    from: "writer",
+    to: "deck",
+    at: 4,
+    path: [
+      [cx(writer), south(writer)],
+      [cx(writer), deck.y],
+    ],
+  },
 ];
-const P = k.fitProjection(extremes, WIDTH, HEIGHT, { pad: 14, azimuth: 45 });
-const at = (p) => k.iso(p, P);
-const mid = (plan) => [plan.x + plan.w / 2, plan.y + plan.d / 2];
 
-// ---------------------------------------------------------------- floor lines
-// Each connector is a polyline on the floor (z = 0) from one part's east face
-// to the next part's west face, with square turns like a circuit trace.
-function trace(points) {
-  return points.map((p) => at([p[0], p[1], 0]));
-}
-const east = (plan) => plan.x + plan.w;
-const flows = [];
-const cy = (plan) => plan.y + plan.d / 2;
-flows.push(
-  trace([
-    [east(card), cy(card)],
-    [root.x, cy(root)],
-  ]),
-);
-for (const w of workers) {
-  const bend = (east(root) + w.x) / 2;
-  flows.push(
-    trace([
-      [east(root), cy(w) === cy(root) ? cy(root) : cy(root) + Math.sign(cy(w) - cy(root)) * 10],
-      [bend, cy(w) === cy(root) ? cy(root) : cy(root) + Math.sign(cy(w) - cy(root)) * 10],
-      [bend, cy(w)],
-      [w.x, cy(w)],
-    ]),
+const nodes = {
+  brief: { at: 0, near: ["root"] },
+  root: { at: 1, near: ["brief", "brand", "social", "competitor", "writer"] },
+  brand: { at: 2, near: ["root"] },
+  social: { at: 2, near: ["root"] },
+  competitor: { at: 2, near: ["root"] },
+  writer: { at: 4, near: ["root", "deck"] },
+  deck: { at: 5, near: ["writer"] },
+};
+
+const { lines, node, block, floorLabel } = wired(F, nodes, edges);
+const f1 = (n) => n.toFixed(1);
+
+// The deck: landscape slides standing one behind the other, facing the reader.
+const COUNT = 7;
+const THICK = 2.4;
+const PITCH = (deck.d - THICK) / (COUNT - 1);
+const slideFace = (y) => {
+  const line = (cls, ...pts) =>
+    `<path class="${cls}" d="M${pts
+      .map(([x, z]) => at([deck.x + x, y, z]))
+      .map((p) => `${f1(p[0])} ${f1(p[1])}`)
+      .join("L")}"/>`;
+  return (
+    line("crease", [8, 32], [44, 32]) +
+    line("rule", [8, 26.5], [34, 26.5]) +
+    line("band", [8, 20], [32, 20], [32, 7], [8, 7], [8, 20]) +
+    line("rule", [39, 19], [64, 19]) +
+    line("rule", [39, 13.5], [64, 13.5]) +
+    line("rule", [39, 8], [55, 8])
   );
-  const bend2 = (east(w) + writer.x) / 2;
-  const land = cy(w) === cy(writer) ? cy(writer) : cy(writer) + Math.sign(cy(w) - cy(writer)) * 10;
-  flows.push(
-    trace([
-      [east(w), cy(w)],
-      [bend2, cy(w)],
-      [bend2, land],
-      [writer.x, land],
-    ]),
-  );
-}
-flows.push(
-  trace([
-    [east(writer), cy(writer)],
-    [SLIDES[0].plan.x, cy(writer)],
-  ]),
-);
-
-const path = (pts) => `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}`;
-const floorLines = flows
-  .map((pts) => {
-    const d = path(pts);
-    const dots = [pts[0], pts[pts.length - 1]]
-      .map((p) => `<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.6"/>`)
-      .join("");
-    return `<path class="rail" d="${d}"/><path class="flow" d="${d}"/>${dots}`;
-  })
-  .join("");
-
-// ---------------------------------------------------------------- solids
-const solid = (plan, h, steps = 6, bevel = 1.2) => {
-  const s = k.slabOf(plan, 0, h, P, steps, bevel);
-  return `<g class="slab"><path class="fill" d="${s.fill}"/>${s.bevel ? `<path class="bevel" d="${s.bevel}"/>` : ""}<path class="crease" d="${s.crease}"/><path class="edge" d="${s.outline}"/></g>`;
 };
+const slides = Array.from({ length: COUNT }, (_, i) => {
+  const plate = { x: deck.x, y: deck.y + i * PITCH, w: deck.w, d: THICK, r: 1 };
+  const face = i === COUNT - 1 ? slideFace(plate.y + THICK) : "";
+  return `<g class="leaf" style="--k:${i}">${slab(plate, 0, SLIDE_H, { steps: 3, bevel: 0 })}${face}</g>`;
+}).join("");
 
-// A perforation grid near the back corner of a cube's top, the "agent" mark.
-const grille = (plan, h) => {
-  const pts = k.dotGrid(plan.x + 7, plan.y + 7, 5, 5, 2.2, h, P);
-  return pts
-    .map(([x, y]) => `<circle class="grille" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="0.55"/>`)
-    .join("");
-};
-
-const label = (plan, h, text) => {
-  const [x] = mid(plan);
-  return `<g transform="${k.sideMatrix([x, plan.y + plan.d], h / 2 - 2, P, "left")}"><text class="label" text-anchor="middle">${text}</text></g>`;
-};
-
-const cube = (plan, h, text) => solid(plan, h) + grille(plan, h) + label(plan, h, text);
-
-// The brand card: a thin plate with three rule lines, like a name card.
-function brandCard() {
-  let out = solid(card, CARD_H, 4, 0.8);
-  for (const [i, len] of [
-    [0, 28],
-    [1, 20],
-    [2, 24],
-  ]) {
-    const y = card.y + 15 + i * 8;
-    out += `<path class="rule" d="${k.lineOnTop([card.x + 10, y], [card.x + 10 + len, y], CARD_H, P)}"/>`;
-  }
-  return out;
-}
-
-// Paint back to front.
+// Back row to front row, left to right: nothing here overlaps out of order.
 const parts = [
-  { at: [...mid(card), 0], svg: brandCard() },
-  { at: [...mid(root), 0], svg: cube(root, ROOT_H, "root") },
-  ...workers.map((w, i) => ({
-    at: [...mid(w), 0],
-    svg: cube(w, WORKER_H, ["brand-researcher", "social-listening", "competitor-analysis"][i]),
-  })),
-  { at: [...mid(writer), 0], svg: cube(writer, WRITER_H, "write-artifact") },
-  ...SLIDES.map((s) => ({ at: [...mid(s.plan), 0], svg: solid(s.plan, s.h, 3, 0.7) })),
-].sort((a, b) => k.depthOf(a.at, P) - k.depthOf(b.at, P));
+  block("brand", brand, 0, H, "brand-researcher"),
+  block("social", social, 0, H, "social-listening"),
+  block("competitor", competitor, 0, H, "competitor-analysis"),
+  node("brief", brief, 0, 3, card(brief, 0, 3), floorLabel(brief, "brand name")),
+  block("root", root, 0, ROOT_H, "root"),
+  block("writer", writer, 0, H, "write-artifact"),
+  node("deck", deck, 0, SLIDE_H, slides),
+].join("");
 
-const STYLE = `
-  .pc { --ink:#1b1b1d; --soft:#8f8f94; --faint:#c9c9cc; --paper:#ffffff; }
-  .pc .bg { fill: var(--paper); }
-  .pc .fill { fill: var(--paper); }
-  .pc .edge { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
-  .pc .crease { fill: none; stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round; }
-  .pc .bevel { fill: none; stroke: var(--faint); stroke-width: 0.8; stroke-linecap: round; }
-  .pc .rule { fill: none; stroke: var(--faint); stroke-width: 1.2; stroke-linecap: round; }
-  .pc .grille { fill: var(--soft); }
-  .pc .label { font: 500 6.6px/1 "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--soft); letter-spacing: .02em; }
-  .pc .rail { fill: none; stroke: var(--faint); stroke-width: 1; stroke-linejoin: round; }
-  .pc .flow { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 3 13; animation: pc-flow 1.8s linear infinite; }
-  .pc .dot { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
-  @keyframes pc-flow { to { stroke-dashoffset: -32; } }
-  @media (prefers-reduced-motion: reduce) { .pc .flow { animation: none; stroke-dasharray: none; stroke: var(--soft); } }
-`;
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="pc" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Orchestrator-worker flow: a brand name goes to the root agent, which sends a task to brand-researcher, social-listening and competitor-analysis, whose findings converge on write-artifact, which outputs the deck">
-<style>${STYLE}</style>
-<rect class="bg" width="${WIDTH}" height="${HEIGHT}"/>
-<g>${floorLines}</g>
-<g>${parts.map((p) => p.svg).join("")}</g>
-</svg>
-`;
+const svg = doc({
+  label:
+    "Orchestrator-worker flow: a brand name goes to the root agent, which asks brand-researcher, social-listening and competitor-analysis at the same time. Their findings come back to the root, which briefs write-artifact, which outputs the deck.",
+  layers: [lines, parts],
+}).replace(
+  "</style>",
+  `${motionStyle({ nodes, edges, loop: 6.4 })}  figure .pc .n-deck { --fan:0px; }\n</style>`,
+);
 
 writeFileSync(OUT, svg);
 console.log("wrote", OUT, `${(svg.length / 1024).toFixed(1)} KB`);

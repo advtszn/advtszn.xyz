@@ -14,8 +14,11 @@ featured: true
 url: https://kimchipremium.io
 thumbnail: /images/kimchipremium/thumbnail.png
 timeline: 3 months
-overview: Crypto news is dominated by English-language sources, leaving Korean traders relying on delayed or secondhand translations. Kimchi Premium is a bilingual crypto news aggregator that delivers almost real-time alpha to Korean crypto communities.
-contribution: Built the scrapers, backend, job processing and bilingual distribution layer across Telegram and the public website.
+overview: >-
+  Kimchi Premium is a bilingual crypto news aggregator that gets English-language news to
+  Korean traders in almost real time, instead of through delayed or secondhand
+  translations. I built the scrapers, the backend, the job processing and the publishing
+  to Telegram and the public website.
 ---
 
 import Screenshot from "~/components/common/screenshot.astro";
@@ -24,13 +27,6 @@ import ipadArticles from "~/assets/images/kimchipremium/ipad-articles.png";
 import iphoneNews from "~/assets/images/kimchipremium/iphone-news.png";
 import IsoDiagram from "~/components/common/iso-diagram.astro";
 import pipelineDiagram from "~/assets/images/kimchipremium/pipeline-diagram.svg?raw";
-
-
-## The Language Barrier
-
-Most crypto content on the internet lives in English: Twitter threads, blog posts, protocol announcements, news desks. In a country like South Korea, where English isn't the first language for most, that leaves a whole trading community reading crypto news secondhand.
-
-By the time any of it reaches Korean traders, it's already been through a game of telephone. Someone screenshots a tweet, someone else paraphrases it in a group chat, and by the time it lands in a Telegram channel the nuance is gone. Kimchi Premium closes that gap, not by finding news nobody else has, but by getting the news that already exists to the people who couldn't read it yet.
 
 ## How It Works
 
@@ -64,15 +60,19 @@ On a typical day the pipeline processed around 100 headlines, with a peak of 278
 
 ### Replacing Sanity CMS
 
-The first thing that breaks is Sanity. At higher volumes, Sanity's API rate limits start throttling write throughput, and the storage costs add up fast. Sanity stores version history, draft states, and other CMS metadata alongside your actual content, so the storage footprint balloons well beyond the raw article data. For a system that's generating a few thousand documents a month with no need for collaborative editing workflows, that overhead isn't worth paying for.
+At higher volumes, Sanity's API rate limits start throttling write throughput and the storage costs add up. Sanity stores version history, draft states, and other CMS metadata alongside your actual content, so the storage footprint balloons well beyond the raw article data.
 
-The move would be to swap Sanity for MongoDB. A document store gives the same schema flexibility without the CMS baggage, and writes scale linearly without hitting API rate limits. For the cases where an author needs to manually edit a translated headline or fix a summary, a lightweight content management UI could be built on top. Nothing fancy, just enough to browse, search, and edit articles. That replaces the one part of Sanity that was actually useful without inheriting everything that wasn't.
+For a system that's generating a few thousand documents a month with no need for collaborative editing workflows, that overhead isn't worth paying for.
+
+A document store gives the same schema flexibility without the CMS baggage, and writes scale linearly without hitting API rate limits. For the cases where an author needs to manually edit a translated headline or fix a summary, a lightweight content management UI could be built on top.
 
 ### Surviving Source Blocks
 
-The second scaling problem is the scrapers themselves getting blocked. The fingerprint side of this is already handled: every provider is wrapped in a middleware that launches headless Chromium with a randomly chosen device profile per run, overrides `navigator.webdriver` so the browser stops announcing itself as automated, and pads each run with randomized delays instead of hammering pages at machine speed. That's enough to get past the naive checks that catch a plain HTTP client.
+The second scaling problem is the scrapers themselves getting blocked. Every source is scraped via a headless Chromium with a randomly chosen device profile per run and pads each run with randomized delays instead of hammering pages at machine speed.
 
-What isn't built is rotating proxies, and that's the gap that matters as the source list grows. Fingerprint randomization does nothing about the fact that every request still leaves from one GitHub Actions IP range, so rate limiting and IP blocking are the next wall. Past that, if a source starts serving CAPTCHAs or JavaScript challenges that headless Chromium can't clear, the escalation is running headful against a real browser profile. That comes with its own cost and complexity, so it only makes sense for sources high-value enough to justify the overhead.
+Fingerprint randomization does nothing about the fact that every request still leaves from one GitHub Actions IP range, so rate limiting and IP blocking are the next wall which can be overcome using rotating proxies.
+
+Past that, if a source starts serving CAPTCHAs or JavaScript challenges that headless Chromium can't clear, the escalation is running headful against a real browser profile. That comes with its own cost and complexity, so it only makes sense for sources high-value enough to justify the overhead.
 
 ### Smarter Deduplication
 
@@ -85,7 +85,7 @@ The fix would be fuzzy matching, comparing incoming headlines against recent ent
 
 ## Visuals
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-12 place-items-center">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-2 place-items-center">
   <Screenshot src={desktopHero} alt="Kimchi Premium homepage on desktop showing featured article and navigation" />
   <Screenshot src={ipadArticles} alt="Kimchi Premium articles grid on iPad with crypto news thumbnails" />
   <Screenshot src={iphoneNews} alt="Kimchi Premium live news feed on iPhone showing translated headlines" />

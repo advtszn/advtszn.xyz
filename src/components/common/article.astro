@@ -1,0 +1,90 @@
+---
+import { ChevronLeft, ChevronRight } from "lucide-astro";
+import BackHome from "~/components/common/back-home.astro";
+import "~/styles/mdx.css";
+
+interface Neighbour {
+  href: string;
+  title: string;
+}
+
+// The page around a writing or a project. The "action" slot sits across from
+// the date.
+interface Props {
+  title: string;
+  date: Date;
+  prev?: Neighbour;
+  next?: Neighbour;
+  navLabel: string;
+}
+
+const { title, date, prev, next, navLabel } = Astro.props;
+
+const month = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<main class="mx-auto w-full max-w-[692px] px-5 pt-8 pb-16 md:py-24">
+  {/* In the margin when there's room, above the title when there isn't. */}
+  <BackHome className="mb-4 xl:fixed xl:top-24 xl:left-6 xl:mb-0 2xl:left-12" />
+
+  <header class="mb-8 md:mb-10">
+    <h1 class="text-foreground text-3xl font-medium text-pretty">{title}</h1>
+    <div class="mt-3 flex items-center justify-between gap-6">
+      <time
+        datetime={date.toISOString().slice(0, 10)}
+        class="text-muted-foreground text-sm"
+      >
+        {month.format(date)}
+      </time>
+      <slot name="action" />
+    </div>
+  </header>
+
+  <article class="mdx">
+    <slot />
+  </article>
+
+  {
+    (prev || next) && (
+      <nav
+        aria-label={navLabel}
+        class="mt-10 grid grid-cols-2 items-start gap-6 border-t pt-6"
+      >
+        {prev && (
+          <a
+            href={prev.href}
+            rel="prev"
+            class="group col-start-1 flex min-w-0 flex-col items-start gap-1"
+          >
+            <span class="text-muted-foreground group-hover:text-foreground flex items-center gap-x-1 text-sm transition-colors">
+              <ChevronLeft size={14} />
+              Previous
+            </span>
+            <span class="text-foreground font-medium text-pretty">
+              {prev.title}
+            </span>
+          </a>
+        )}
+        {next && (
+          <a
+            href={next.href}
+            rel="next"
+            class="group col-start-2 flex min-w-0 flex-col items-end gap-1 text-right"
+          >
+            <span class="text-muted-foreground group-hover:text-foreground flex items-center gap-x-1 text-sm transition-colors">
+              Next
+              <ChevronRight size={14} />
+            </span>
+            <span class="text-foreground font-medium text-pretty">
+              {next.title}
+            </span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+</main>

@@ -28,13 +28,21 @@
   font-display: swap;
 }
 
+/* Self-hosted Geist Serif — project overviews and quotes. One weight. */
+@font-face {
+  font-family: "Geist Serif";
+  src: url("/fonts/geist-serif/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   /* Host Grotesk everywhere; Geist Mono only for code, which needs columns. */
   --font-sans: "Host Grotesk", sans-serif;
-  --font-prose: "Host Grotesk", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Only for quotes in writings. */
-  --font-serif: Georgia, "Times New Roman", serif;
+  /* Project overviews, and quotes in writings. */
+  --font-serif: "Geist Serif", Georgia, "Times New Roman", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -182,187 +190,6 @@
 
 [data-lightbox] {
   cursor: zoom-in;
-}
-
-/* Reading column: prose is held to a measure and centres itself; media breaks
-   out to the full container. Currently max-w-4xl, ~96 characters at 18px. */
-.mdx {
-  font-family: var(--font-prose);
-}
-
-.mdx > * {
-  @apply mx-auto max-w-4xl;
-}
-
-/* Media breaks out to the whole container. Code stays inside the reading
-   column — it's read line by line like prose, not scanned like an image.
-   Bare <img>/<video> are listed because markdown emits them as direct
-   children, unlike the <figure>-wrapped ones in the case studies. */
-.mdx > figure,
-.mdx > div,
-.mdx > table,
-.mdx > video,
-.mdx > img {
-  @apply max-w-none;
-}
-
-/* The rule above replaces preflight's `img { max-width: 100% }` with a fixed
-   896px, which is inert below 896px — so on a phone images rendered at their
-   intrinsic width and pushed the document to 912px on a 390px viewport. Put
-   the ceiling back; higher specificity than `.mdx > *`, so it always wins. */
-.mdx img,
-.mdx video,
-.mdx svg,
-.mdx canvas {
-  max-width: 100%;
-  height: auto;
-}
-
-.mdx h1 {
-  @apply text-foreground/90 mt-10 text-2xl font-medium md:text-3xl;
-}
-
-.mdx h2 {
-  @apply text-foreground/90 mt-10 text-xl font-medium md:text-2xl;
-}
-
-.mdx h3 {
-  @apply text-foreground/90 mt-10 text-lg font-medium md:text-xl;
-}
-
-.mdx h1,
-.mdx h2,
-.mdx h3 {
-  @apply font-sans;
-}
-
-.mdx ul {
-  @apply list-disc space-y-2 pl-6;
-}
-
-.mdx ol {
-  @apply list-decimal space-y-2 pl-6;
-}
-
-.mdx li {
-  @apply text-muted-foreground pl-1 md:text-lg;
-}
-
-.mdx li::marker {
-  @apply text-foreground/50;
-}
-
-/* Quotes stay ragged — a pulled-out passage is short, and justifying a few
-   lines against a rule just opens gaps. Overrides the justify on .mdx p. */
-.mdx blockquote,
-.mdx blockquote p {
-  @apply text-muted-foreground border-l-2 pl-4 text-left italic;
-}
-
-.mdx blockquote p {
-  @apply border-0 pl-0;
-}
-
-/* Mirrors ~/components/common/link.astro so prose links read the same as the
-   ones hand-placed in .astro pages. */
-.mdx a {
-  @apply text-foreground decoration-muted-foreground hover:decoration-foreground font-medium underline underline-offset-2 transition-colors;
-}
-
-/* Images */
-.mdx img {
-  @apply mx-auto rounded;
-}
-
-.mdx p {
-  @apply text-muted-foreground md:text-lg;
-  text-wrap: pretty;
-}
-
-/* Figure number, Linear-style: small mono caps ahead of the caption. Not
-   italic, so it reads as a label rather than part of the sentence. */
-.mdx figcaption .fig-num {
-  @apply text-foreground/60 mr-2 font-mono text-[0.85em] tracking-wider uppercase not-italic;
-}
-
-/* Tables */
-.mdx figure:has(table) {
-  @apply my-10 flex flex-col items-center gap-3;
-}
-
-/* Captions: italic, centred, never justified — they're one or two lines, so
-   justifying them only strands words. text-align is set explicitly because
-   `text-justify` on .mdx p would otherwise reach a <p>-wrapped caption. */
-.mdx figcaption,
-.mdx figcaption p {
-  @apply text-muted-foreground/75 mx-auto max-w-xl text-center text-[13px] leading-normal italic md:text-sm;
-  text-wrap: pretty;
-}
-
-.mdx table {
-  @apply mx-auto border-collapse text-[15px] md:text-base;
-  display: block;
-  width: max-content;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.mdx thead {
-  @apply border-border border-b;
-}
-
-.mdx tbody {
-  @apply border-border border-b;
-}
-
-.mdx th {
-  @apply text-foreground/60 pr-7 pb-2.5 text-left text-[0.8em] font-medium uppercase whitespace-nowrap;
-}
-
-.mdx td {
-  @apply text-muted-foreground py-2.5 pr-7 align-baseline;
-  font-variant-numeric: tabular-nums;
-}
-
-.mdx th:last-child,
-.mdx td:last-child {
-  @apply pr-0;
-}
-
-/* the trailing columns are short values, let them hold one line */
-.mdx td:last-child,
-.mdx td:nth-last-child(2) {
-  @apply whitespace-nowrap;
-}
-
-.mdx table a {
-  white-space: nowrap;
-}
-
-/* Code */
-.mdx pre {
-  @apply border-border my-8 overflow-x-auto rounded border p-4 text-[13px] leading-[1.7] md:text-sm;
-  font-variant-ligatures: none;
-  tab-size: 2;
-}
-
-.mdx pre code {
-  @apply font-mono;
-  /* Shiki emits one span per line; let them be lines. */
-  display: grid;
-}
-
-/* Inline code: a quiet tint, no border — several per paragraph is normal, and
-   outlined chips speckle the text block. 0.875em keeps the mono x-height
-   level with the prose around it. */
-.mdx :not(pre) > code {
-  @apply bg-muted text-foreground rounded px-1 py-px font-mono text-[0.875em];
-  font-variant-ligatures: none;
-}
-
-/* Links already carry an underline; a code chip inside one shouldn't fight it. */
-.mdx a > code {
-  @apply text-foreground;
 }
 
 @layer base {
