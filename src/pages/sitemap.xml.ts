@@ -24,8 +24,6 @@ export const GET: APIRoute = async ({ site }) => {
 
   const entries: Entry[] = [
     { path: "/", lastmod: newest([...writings, ...works].map((e) => e.data.date)) },
-    { path: "/works/", lastmod: newest(works.map((w) => w.data.date)) },
-    { path: "/writings/", lastmod: newest(writings.map((w) => w.data.date)) },
     { path: "/archive/" },
     ...works.map(({ id, data }) => ({
       path: `/work/${id}/`,

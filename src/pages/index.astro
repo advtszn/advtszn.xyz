@@ -4,16 +4,6 @@ import HeroSection from "~/components/home/hero-section.astro";
 import WorksSection from "~/components/home/works-section.astro";
 import { graph, personSchema, serializeJsonLd, websiteSchema } from "~/lib/seo";
 
-const birthDate = new Date("2007-08-28");
-const today = new Date();
-
-const age =
-  today.getMonth() > birthDate.getMonth() ||
-  (today.getMonth() === birthDate.getMonth() &&
-    today.getDate() >= birthDate.getDate())
-    ? today.getFullYear() - birthDate.getFullYear()
-    : today.getFullYear() - birthDate.getFullYear() - 1;
-
 const jsonLd = serializeJsonLd(
   graph([
     personSchema(Astro.site),
@@ -31,8 +21,9 @@ const jsonLd = serializeJsonLd(
 <Layout
   jsonLd={jsonLd}
   content={{
-    title: "advait.",
-    description: `${age} year old multi-disciplinary engineer, obsessed with scale, speed and aesthetics`,
+    title: "advait. | software engineer",
+    description:
+      "software engineer at wldd, into backend and infra. built the kimchi premium and orbe, got an api to hold 1000 users, and almost pwned a startup.",
   }}
 >
   <div class="space-y-12 lg:space-y-20 py-10 pb-20 lg:py-20">

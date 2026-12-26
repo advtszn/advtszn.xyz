@@ -13,7 +13,7 @@
           "value": "works.advtszn.xyz"
         }
       ],
-      "destination": "https://www.advtszn.xyz/works/",
+      "destination": "https://www.advtszn.xyz/",
       "permanent": true
     },
     {
@@ -24,7 +24,7 @@
           "value": "works.advtszn.xyz"
         }
       ],
-      "destination": "https://www.advtszn.xyz/works/",
+      "destination": "https://www.advtszn.xyz/",
       "permanent": true
     },
     {
@@ -46,12 +46,22 @@
           "value": "works.advtszn.xyz"
         }
       ],
-      "destination": "https://www.advtszn.xyz/works/",
+      "destination": "https://www.advtszn.xyz/",
       "permanent": true
     },
     {
       "source": "/socials{/}?",
       "destination": "/#socials",
+      "permanent": true
+    },
+    {
+      "source": "/works{/}?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/writings{/}?",
+      "destination": "/",
       "permanent": true
     },
     {

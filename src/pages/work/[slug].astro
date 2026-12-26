@@ -7,10 +7,11 @@ import Link from "~/components/common/link.astro";
 import Layout from "~/layouts/Layout.astro";
 import {
   absoluteUrl,
+  authorSchema,
   breadcrumbSchema,
   graph,
   serializeJsonLd,
-  SITE,
+  toMetaDescription,
 } from "~/lib/seo";
 
 export const getStaticPaths = (async () => {
@@ -43,8 +44,8 @@ const jsonLd = serializeJsonLd(
       keywords: work.data.tech.join(", "),
       inLanguage: "en",
       image: absoluteUrl(work.data.thumbnail, Astro.site),
-      creator: { "@type": "Person", name: SITE.author, url: absoluteUrl("/", Astro.site) },
-      author: { "@type": "Person", name: SITE.author, url: absoluteUrl("/", Astro.site) },
+      creator: authorSchema(Astro.site),
+      author: authorSchema(Astro.site),
       mainEntityOfPage: { "@type": "WebPage", "@id": Astro.url.href },
       isPartOf: { "@id": `${Astro.site}#website` },
       ...(work.data.url ? { sameAs: [work.data.url] } : {}),
@@ -52,7 +53,6 @@ const jsonLd = serializeJsonLd(
     breadcrumbSchema(
       [
         ["home", "/"],
-        ["works", "/works/"],
         [work.data.title, `/work/${work.id}/`],
       ],
       Astro.site,
@@ -65,7 +65,7 @@ const jsonLd = serializeJsonLd(
   jsonLd={jsonLd}
   content={{
     title: `${work.data.title} | advait.`,
-    description: work.data.overview,
+    description: toMetaDescription(work.data.overview),
     type: "article",
     image: work.data.thumbnail,
     publishedTime: work.data.date,

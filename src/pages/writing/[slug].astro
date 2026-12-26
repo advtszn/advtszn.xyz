@@ -4,10 +4,10 @@ import Layout from "~/layouts/Layout.astro";
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import {
   absoluteUrl,
+  authorSchema,
   breadcrumbSchema,
   graph,
   serializeJsonLd,
-  SITE,
 } from "~/lib/seo";
 
 export async function getStaticPaths() {
@@ -29,6 +29,14 @@ const neighbour = (writing?: CollectionEntry<"writings">) =>
 const { writing, prev, next } = Astro.props;
 const { Content } = await render(writing);
 
+// Share cards, 1200×630 and named after the post. Sharing apps don't show svgs,
+// so this can't be the thumbnail. A post without one gets the site's card.
+const cards = Object.keys(import.meta.glob("/public/images/writing/*.{png,jpg}"));
+const image =
+  cards
+    .find((file) => file.replace(/^.*\/|\.\w+$/g, "") === writing.id)
+    ?.replace("/public", "") ?? "/og-image.png";
+
 const jsonLd = serializeJsonLd(
   graph([
     {
@@ -39,16 +47,15 @@ const jsonLd = serializeJsonLd(
       datePublished: writing.data.date.toISOString(),
       dateModified: writing.data.date.toISOString(),
       inLanguage: "en",
-      image: absoluteUrl("/og-image.png", Astro.site),
-      author: { "@type": "Person", name: SITE.author, url: absoluteUrl("/", Astro.site) },
-      publisher: { "@type": "Person", name: SITE.author, url: absoluteUrl("/", Astro.site) },
+      image: absoluteUrl(image, Astro.site),
+      author: authorSchema(Astro.site),
+      publisher: authorSchema(Astro.site),
       mainEntityOfPage: { "@type": "WebPage", "@id": Astro.url.href },
       isPartOf: { "@id": `${Astro.site}#website` },
     },
     breadcrumbSchema(
       [
         ["home", "/"],
-        ["writings", "/writings/"],
         [writing.data.title, `/writing/${writing.id}/`],
       ],
       Astro.site,
@@ -63,6 +70,7 @@ const jsonLd = serializeJsonLd(
     title: `${writing.data.title} | advait.`,
     description: writing.data.description,
     type: "article",
+    image,
     publishedTime: writing.data.date,
   }}
 >
