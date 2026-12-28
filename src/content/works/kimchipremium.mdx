@@ -30,7 +30,7 @@ import pipelineDiagram from "~/assets/images/kimchipremium/pipeline-diagram.svg?
 
 <IsoDiagram svg={pipelineDiagram} fig="0.1" />
 
-The mechanics are simple. Every 15 minutes, the system scrapes headlines from five crypto news sources, generates a concise summary of each article, translates both the headline and summary into Korean, and pushes the result out to a Telegram channel and a public website, all without human intervention.
+The mechanics are simple. Every 15 minutes, the system scrapes headlines from crypto news outlets, generates a concise summary of each article, translates both the headline and summary into Korean, and pushes the result out to a Telegram channel and a public website, all without human intervention.
 
 The end-to-end latency from an article being published to it appearing translated in the Telegram channel is under a few minutes. Fast enough that Korean traders are reading the same news as English-speaking traders, not a translated digest hours later.
 
@@ -74,11 +74,11 @@ Past that, if a source starts serving CAPTCHAs or JavaScript challenges that hea
 
 ### Smarter Deduplication
 
-Right now deduplication is that per-source watermark: each source remembers the newest headline it saw last run, and everything above it is treated as new. It's cheap, but it's positional rather than set membership, so anything a source inserts below the watermark between runs is silently skipped.
+Right now, each source only remembers the last headline it published. That stops the same source from sending a story twice, but nothing checks what the other sources have already sent.
 
-It's also fine only while each source covers different stories, but as more sources get added they inevitably cover the same news. Two outlets reporting on the same SEC ruling will have completely different headlines, and the current system would treat them as two separate stories. At scale, that means the Telegram channel and website get flooded with near-duplicate content.
+So if one outlet covers an SEC ruling in the morning and another covers it in the afternoon, both go out. The system has no memory of past news, and every source I add makes this worse.
 
-The fix would be fuzzy matching, comparing incoming headlines against recent entries using semantic similarity rather than exact string matching, so the system can recognize that two differently worded headlines are about the same event and merge them instead of publishing both. Semantic deduping actually got prototyped early on and was dropped in a later refactor, so this is less a new idea than an unfinished one.
+The fix is to compare each new headline with everything published in the last day or two, by meaning rather than exact words, and skip it if the story is already out.
 
 
 ## Visuals

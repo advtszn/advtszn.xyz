@@ -51,7 +51,7 @@ An offering is any service you sell. Some freelancers have one, some have five, 
   <Screenshot src={offeringDetail} alt="Offering detail view" />
 </div>
 
-## Leads, and the Enrichment That Degrades Gracefully
+## Leads and Enrichment pipeline
 
 Adding a lead takes a work email or a LinkedIn URL, nothing else. From there a background pipeline builds the full profile, and it's designed to salvage whatever it can from whatever it's given:
 
@@ -59,9 +59,9 @@ Adding a lead takes a work email or a LinkedIn URL, nothing else. From there a b
 - The business website, whether provided directly or discovered via the company page, gets analyzed for a business description, their ICP, and their beliefs. If the stored website fails, it retries with the company's website. If both fail but the company scrape succeeded, it falls back to the LinkedIn company description.
 - If the role and a verified company site both exist, one more pass writes up what this person actually does at work.
 
-Every step is individually fallible. A failed scrape logs and moves on, partial data still lands on the lead, and null results never overwrite fields that already have values. The lead only gets marked as failed if literally nothing succeeded. Email-only leads skip the LinkedIn stages entirely, so their enrichment is admittedly less kickass, but the email still gets written with whatever context exists.
+Every step is individually fallible. A failed scrape logs and moves on, partial data still lands on the lead, and null results never overwrite fields that already have values.
 
-
+The lead only gets marked as failed if literally nothing succeeded. Email-only leads skip the LinkedIn stages entirely, so their enrichment is admittedly less comprehensive, but the email still gets written with whatever context exists.
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 place-items-center">
   <Screenshot src={leads} alt="Leads list with enrichment status" />
@@ -87,7 +87,7 @@ Gmail is the only integration live today, handling both sending and reply captur
   <Screenshot src={integrationDetail} alt="Gmail integration detail" />
 </div>
 
-## What the Deadline Ate
+## The road ahead
 
 This was my final year capstone project, so parts of it were rushed, the outreach status logic was hardcoded -- let the lead reply anything they get marked as warm.
 
@@ -97,4 +97,4 @@ The inbound outreach workflow never got built at all.
 
 The thing I hardly researched during this build was the thing that made the product plausible -- making AI sound human. Extracting voice DOs and DON'Ts from the user's website was the first step, but just injecting that into the system prompt was just a low effort personalization.
 
-Corporate sales lingo like campaigns was never planned for. What was supposed to replace it is playbooks. A playbook is just an outreach sequence: set up your email templates, or don't (let AI write it for you), then build the workflow you already run in your head. Start, send the outbound email, wait a few days, follow up, wait again, mark as ghosted
+Campaigns was never planned for. What was supposed to replace it is playbooks. A playbook is just an outreach sequence: set up your email templates, or don't (let AI write it for you), then build the workflow you already run in your head. Start, send the outbound email, wait a few days, follow up, wait again, mark as ghosted

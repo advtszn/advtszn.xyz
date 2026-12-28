@@ -32,9 +32,9 @@ import multiTenantArchitecture from "~/assets/images/listable-labs/multi-tenant-
 
 ## The Product
 
-Listable answers one question for brands: when someone asks ChatGPT, Gemini or Perplexity "what's the best X", do you show up? Every tracked prompt gets evaluated on a schedule across all three, the responses get classified into mentions, positions and share of voice, and the gaps between you and whoever outranked you get turned into concrete recommendations.
+Listable answers one question for brands: when someone asks ChatGPT, Gemini or Perplexity "what's the best X", do you show up? Every tracked prompt gets evaluated and their responses get classified into mentions, positions and share of voice.
 
-## Four Iterations of the Evaluation Pipeline
+## The Evaluation Pipeline
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
   <Screenshot src={dashboardPrompts} alt="Listable Labs prompts table showing tracked prompts and their status" />
@@ -55,9 +55,11 @@ So we went back to the two-pass LLM approach. That fixed accuracy but surfaced a
 
 The final version evaluates responses as users see them (response that you'd get if you actually searched via the app, not the api), with a second pass that combines regex-based matching and LLM analysis to turn each answer into mentions, positions and cited sources.
 
-## Background Jobs Without a Queue
+## Background Jobs
 
-All of this runs on background workers, without BullMQ. The prompts collection is the queue. Each worker is an infinite while loop that claims work with a single atomic `findOneAndUpdate`. Atomicity of the update is the mutual exclusion; two workers can race for the same prompt but Mongo guarantees only one wins.
+All of this runs on background workers, without BullMQ. The prompts collection is the queue. Each worker is an infinite while loop that claims work with a single atomic `findOneAndUpdate`.
+
+Atomicity of the update is the mutual exclusion; two workers can race for the same prompt but Mongo guarantees only one wins.
 
 A sort on priority and last-run time gives fair scheduling, a reaper marks runs that exceeded the lock timeout so crashed workers can't strand a prompt forever.
 
@@ -78,9 +80,13 @@ What does that challenge actually guarantee? The obvious worry is a malicious ac
   <Screenshot src={dashboardArticleDetail} alt="Article editor with rich text and metadata sidebar" />
 </div>
 
-## Closing the Loop with Google Search Console
+## Google Search Console Integration
 
-Published articles are only useful if they get indexed, so the last piece connects each project to Google Search Console. The OAuth tokens are stored per project with automatic refresh and the integration handles both GSC property styles (domain properties and URL-prefix properties) when matching the connected blog domain against the user's Search Console account. On publish, the blog's sitemap gets submitted against the matched property, so new articles enter Google's crawl queue without anyone opening Search Console.
+Published articles are only useful if they get indexed, so the last piece connects each project to Google Search Console.
+
+The OAuth tokens are stored per project with automatic refresh and the integration handles both GSC property styles (domain properties and URL-prefix properties) when matching the connected blog domain against the user's Search Console account.
+
+On publish, the blog's sitemap gets submitted against the matched property, so new articles enter Google's crawl queue without anyone opening Search Console.
 
 <Screenshot src={accountIntegrations} alt="Account integrations page showing Google Search Console connection" />
 
