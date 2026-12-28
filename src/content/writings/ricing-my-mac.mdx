@@ -12,9 +12,7 @@ import editor from "~/assets/images/rice/editor.jpg";
 
 
 
-i've lurked on r/unixporn for a while but never riced anything myself. no linux background, i used raycast without really using its hotkeys, and tmux only because tmuxinator let me fire a dev server, claude and a free tab in one ghostty window. i'd even tried sketchybar once and gave up because i didn't know how to configure it.
-
-so the goal this time was simple: something minimal, one colour scheme everywhere, and every config backed up so i never have to do this twice.
+i've lurked on r/unixporn for a while but never riced anything myself. i have no linux background, i used raycast without really using its hotkeys, and tmux only because tmuxinator let me fire a dev server, claude and a free tab in one ghostty window. i'd even tried sketchybar once and gave up because i didn't know how to configure it.
 
 <Image
   src={desktop}
@@ -28,17 +26,15 @@ everything is [vesper](https://github.com/raunofreiberg/vesper). ghostty, starsh
 
 ## window manager
 
-i started with aerospace. it's great until you use native tabs: aerospace treats every ghostty tab as a separate window, so `cmd + t` would tile a new "window" into half my screen. it's a [known issue](https://github.com/nikitabobko/AeroSpace/issues/68) and it's not getting fixed any time soon.
+i started with aerospace. it's great until you use native tabs: aerospace treats every ghostty tab as a separate window, so `cmd + t` would tile a new "window" into half my screen.
 
-so i moved to [rift](https://github.com/acsandmann/rift). it's young, but it handles native tabs properly, does bsp tiling, has its own virtual workspaces and lets me swipe between them with three fingers.
+so i moved to [rift](https://github.com/acsandmann/rift).
 
 <Image
   src={tiling}
   alt="three tiled ghostty windows running cmatrix, lf and btop"
   data-lightbox
 />
-
-bsp means every new window splits the focused one in half. it took me a day to stop fighting it, now i can't go back:
 
 ```toml
 # ~/.config/rift/config.toml
@@ -57,7 +53,7 @@ horizontal = 12
 vertical = 12
 ```
 
-all window keys live on `⌥`. `⌥ hjkl` moves focus, the same keys i already use for tmux panes. `⌥ 1–5` switches workspaces, and the first three are pinned: web, code (ghostty + zed) and chat (slack + music). discord floats at full size and never tiles.
+all window keys live on `⌥`. `⌥ hjkl` moves focus, the same keys i already use for tmux panes. `⌥ 1–5` switches workspaces, and the first three are pinned: web, code (ghostty + zed) and chat (slack + music). 
 
 ```toml
 "Alt + H" = { move_focus = "left" }

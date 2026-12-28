@@ -237,7 +237,7 @@ why did this happen? when i went from 2 to 4 api processes, redis was already se
 
 <IsoDiagram svg={processes} fig="0.3" caption="the same request needs 3 turns on a core. sharing the core spreads them out" />
 
-that same run had a *measured* p99 of 3,714ms, and the entire gap over p95 is one ~15-second window where every endpoint froze in lockstep, no errors, no restart. it could be the GC cleaning up resources but i suspect a [cache stampede](https://en.wikipedia.org/wiki/Cache_stampede)
+that same run had a *measured* p99 of 3,714ms, only because the p99 spiked once for a 15s duration where every endpoint froze in lockstep, no errors, no restart. it could be the GC cleaning up resources but i suspect a [cache stampede](https://en.wikipedia.org/wiki/Cache_stampede)
 
 ## added later, never measured
 
