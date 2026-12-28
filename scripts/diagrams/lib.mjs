@@ -28,6 +28,10 @@ const STYLE = `
 
 const f1 = (n) => n.toFixed(1);
 
+// Styles inside an inlined svg reach the whole page, so figures that share a page
+// each need their own class and keyframe names.
+export const scoped = (svg, name) => svg.replace(/\bpc\b/g, `pc-${name}`);
+
 export function figure({ width, height, extremes, pad = 14, azimuth = 45 }) {
   const P = k.fitProjection(extremes, width, height, { pad, azimuth });
   const at = (p) => k.iso(p, P);

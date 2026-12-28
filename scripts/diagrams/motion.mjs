@@ -2,7 +2,8 @@
 // nodes: { id: { at, near } }. `at` is the step the pulse reaches the part,
 // `near` the parts that stay bright while it is hovered.
 // edges: [{ from, to, at, path }] in the order they are drawn (.e0, .e1, …).
-// `path` lies on the floor. `back` is the step an answer returns on the line.
+// `path` lies on the floor, unless a point gives its own height. `from` and `to`
+// can list several parts that share the line. `back` is the step an answer returns on the line.
 
 import { k } from "./lib.mjs";
 
@@ -11,7 +12,7 @@ const f1 = (n) => n.toFixed(1);
 export function wired({ P, at, cube, flat }, nodes, edges) {
   const lines = edges
     .map(({ path, at: step, back }, i) => {
-      const pts = path.map(([x, y]) => at([x, y, 0]));
+      const pts = path.map(([x, y, z = 0]) => at([x, y, z]));
       const line = (points) => `M${points.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}`;
       const pulse = (step, d) =>
         `<path class="pulse" pathLength="1" style="--at:${step}" d="${d}"/>`;
@@ -39,7 +40,7 @@ export function motionStyle({ nodes, edges, loop, step = 0.6, lift = 5, hop = 5 
   const pc = (s) => `${((s / loop) * 100).toFixed(1)}%`;
   const hover = Object.entries(nodes)
     .map(([id, { near }]) => {
-      const lines = edges.flatMap((e, i) => (e.from === id || e.to === id ? [`.e${i}`] : []));
+      const lines = edges.flatMap((e, i) => ([e.from, e.to].flat().includes(id) ? [`.e${i}`] : []));
       const keep = [id, ...near].map((n) => `.n-${n}`).join(", ");
       return `${lines.length ? `  figure .pc:has(.n-${id}:hover) :is(${lines.join(", ")}) { stroke:var(--ink); }\n` : ""}  figure .pc:has(.n-${id}:hover) .node:not(${keep}) { --edge:#5c5c60; --text:#5c5c60; --wake:#5c5c60; }`;
     })
